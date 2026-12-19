@@ -865,6 +865,25 @@ case_findings_record_bad_date() {
 }
 check "record rejects invalid or missing dates without changing findings and stores a valid date" case_findings_record_bad_date
 
+case_findings_record_refused_creates_nothing() {
+    local refused="$ROOT/findings-refused" rep="$ROOT/record-clean.md" rc=0
+    local recorded="$ROOT/findings-recorded/findings.jsonl" listed="$ROOT/findings-listed/findings.jsonl"
+    FINDINGS_FILE="$refused/findings.jsonl" bash "$FINDINGS" record --date yesterday >/dev/null 2>&1 || rc=$?
+    [[ "$rc" -eq 2 ]] || return 1
+    if [[ -e "$refused" ]]; then
+        printf 'record --date yesterday created the findings directory\n' >&2
+        return 1
+    fi
+
+    printf 'Findings: none\n' > "$rep" || return 1
+    FINDINGS_FILE="$recorded" bash "$FINDINGS" record "$rep" >/dev/null 2>&1 || return 1
+    [[ -f "$recorded" ]] || return 1
+
+    FINDINGS_FILE="$listed" bash "$FINDINGS" list >/dev/null || return 1
+    [[ -f "$listed" ]]
+}
+check "refused record creates nothing; accepted record and list create the findings file" case_findings_record_refused_creates_nothing
+
 case_findings_bad_limit() {
     local store="$ROOT/findings.jsonl" out="$ROOT/limit.out" err="$ROOT/limit.err" limit rc failed=0
     for limit in abc -1 1.5; do

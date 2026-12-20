@@ -895,6 +895,14 @@ case_findings_bad_limit() {
             failed=1
         fi
     done
+    # an empty value is its own case: `--limit "$n"` with `n` unset must not mean "no limit"
+    rc=0
+    FINDINGS_FILE="$store" bash "$FINDINGS" list --limit "" >"$out" 2>"$err" || rc=$?
+    if [[ "$rc" -ne 2 || -s "$out" ]] ||
+        ! cmp -s - "$err" <<< 'review-findings list: --limit needs a whole number'; then
+        printf 'list --limit "": expected usage error (exit 2), got exit %s\n' "$rc" >&2
+        failed=1
+    fi
     FINDINGS_FILE="$store" bash "$FINDINGS" list --limit 1 >"$out" || return 1
     [[ "$(grep -Ec '^[[:xdigit:]]{12} ' "$out")" -eq 1 && "$failed" -eq 0 ]]
 }

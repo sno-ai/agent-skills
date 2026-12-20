@@ -23,8 +23,6 @@ dry=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --since)   [ $# -ge 2 ] || { echo "review-backfill: --since needs a date" >&2; exit 2; }
-                   # the shape is not enough: 2026-13-45 scans nothing and reports "nothing to
-                   # recover", which reads as an empty window rather than a mistyped date
                    if [[ "$2" != [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] ]] ||
                        ! python3 -c 'import sys; from datetime import datetime; datetime.strptime(sys.argv[1], "%Y-%m-%d")' "$2" 2>/dev/null; then
                        echo "review-backfill: --since needs YYYY-MM-DD" >&2; exit 2

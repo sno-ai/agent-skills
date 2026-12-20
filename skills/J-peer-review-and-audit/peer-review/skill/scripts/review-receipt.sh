@@ -66,6 +66,8 @@ for line in open(path, encoding="utf-8", errors="replace"):
         r = json.loads(line)
     except Exception:
         continue                      # a torn line must not hide the rest
+    if r.get("event") in ("start", "end") and "run" not in r:
+        continue                      # neither must a start/end with no run id
     if r.get("ts", "")[:10] < since:
         continue
     if journey and r.get("journey") != journey:

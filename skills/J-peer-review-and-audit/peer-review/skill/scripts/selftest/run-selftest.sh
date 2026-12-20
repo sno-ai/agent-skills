@@ -659,6 +659,17 @@ case_receipt_check() {
 }
 check "--check exits 1 with uncovered runs and 0 without" case_receipt_check
 
+# A start or end line with no run id is skipped like a torn line, not a traceback.
+case_receipt_no_run() {
+    local ledger_nr="$ROOT/ledger-norun.jsonl" out
+    printf '%s\n' '{"event":"start","ts":"2026-12-20T01:00:00+00:00"}' \
+                  '{"event":"end","ts":"2026-12-20T01:00:01+00:00"}' > "$ledger_nr"
+    out="$(STATS_FILE="$ledger_nr" bash "$RECEIPT" --since all 2>&1)" || return 1
+    ! grep -q 'Traceback' <<<"$out" || return 1
+    grep -q 'NOT ACTUALLY COVERED (0)' <<<"$out"
+}
+check "receipt skips start/end lines with no run field" case_receipt_no_run
+
 case_receipt_bad_since() {
     local since rc out="$ROOT/receipt.out" err="$ROOT/receipt.err"
     local expected="review-receipt: --since needs YYYY-MM-DD, today or all"

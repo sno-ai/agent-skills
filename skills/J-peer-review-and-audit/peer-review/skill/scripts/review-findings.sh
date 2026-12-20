@@ -233,12 +233,10 @@ elif cmd == "list":
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     if sv and sv not in order:
         print(f"review-findings list: bad severity '{sv}'", file=sys.stderr); sys.exit(2)
-    # `--limit ""` is a bad value, not an absent one: reading it as 0 listed every
-    # finding, so an unset variable in `--limit "$n"` quietly removed the limit.
-    raw_limit = opt("--limit")
-    if raw_limit is not None and not raw_limit.isdecimal():
+    raw_limit = opt("--limit", "0")
+    if not raw_limit.isdecimal():
         print("review-findings list: --limit needs a whole number", file=sys.stderr); sys.exit(2)
-    limit = int(raw_limit) if raw_limit else 0
+    limit = int(raw_limit)
     if st: rows = [r for r in rows if r.get("status") == st]
     if fl: rows = [r for r in rows if fl in r.get("file", "")]
     if sv: rows = [r for r in rows if r.get("severity") == sv]

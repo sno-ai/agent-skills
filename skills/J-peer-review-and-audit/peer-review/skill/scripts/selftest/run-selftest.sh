@@ -895,7 +895,6 @@ case_findings_bad_limit() {
             failed=1
         fi
     done
-    # an empty value is its own case: `--limit "$n"` with `n` unset must not mean "no limit"
     rc=0
     FINDINGS_FILE="$store" bash "$FINDINGS" list --limit "" >"$out" 2>"$err" || rc=$?
     if [[ "$rc" -ne 2 || -s "$out" ]] ||

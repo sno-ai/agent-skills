@@ -54,7 +54,15 @@ if [[ $status != 2 || -n "$out" ||
         "$status" "$out" "$(<"$tmp/stderr")" >&2
     exit 1
 fi
-printf 'cos-since: help and no-argument checks pass\n'
+status=0
+out="$(PATH="$tmp" "$BASH" "$since" 20261201T000000Z 2>"$tmp/stderr")" || status=$?
+if [[ $status != 2 || -n "$out" ||
+    $(<"$tmp/stderr") != 'cos-since: set PL_SKILL_DIR to the installed pl skill directory' ]]; then
+    printf 'cos-since without PL_SKILL_DIR: unexpected result (exit %s)\nstdout: %s\nstderr: %s\n' \
+        "$status" "$out" "$(<"$tmp/stderr")" >&2
+    exit 1
+fi
+printf 'cos-since: help, no-argument and missing-PL_SKILL_DIR checks pass\n'
 
 tree="$HERE/../exec-tree-check.sh"
 

@@ -27,7 +27,11 @@ if [ -z "$SINCE" ]; then
 	exit 2
 fi
 
-: "${PL_SKILL_DIR:?set PL_SKILL_DIR to the installed pl skill directory}"
+# exit 2, not the 1 that means "nothing moved": a watcher reads the code alone
+if [ -z "${PL_SKILL_DIR:-}" ]; then
+	echo "cos-since: set PL_SKILL_DIR to the installed pl skill directory" >&2
+	exit 2
+fi
 for tool in sno python3; do
 	command -v "$tool" >/dev/null 2>&1 || { echo "cos-since: $tool is required but not installed" >&2; exit 2; }
 done

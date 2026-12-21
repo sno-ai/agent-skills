@@ -75,11 +75,9 @@ for line in open(path, encoding="utf-8", errors="replace"):
 starts, ends, refused = {}, {}, []
 for r in rows:
     ev = r.get("event")
-    if ev in ("start", "end") and "run" not in r:
-        continue                      # a line with no run must not hide the rest
-    if ev == "start":
+    if ev == "start" and "run" in r:
         starts[r["run"]] = r
-    elif ev == "end":
+    elif ev == "end" and "run" in r:
         ends[r["run"]] = r
     elif ev == "refused":
         refused.append(r)

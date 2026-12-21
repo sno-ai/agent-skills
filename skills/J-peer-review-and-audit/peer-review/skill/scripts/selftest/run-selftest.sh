@@ -862,7 +862,7 @@ case_findings_record_bad_date() {
     [[ -s "$store" ]] || return 1
     cp -- "$store" "$store.before" || return 1
 
-    for date in yesterday 12/01/2026 "" missing; do
+    for date in yesterday 12/01/2026 2026-13-45 2026-02-30 1900-02-29 "" missing; do
         args=(--date)
         [[ "$date" == missing ]] || args+=("$date")
         rc=0
@@ -875,7 +875,9 @@ case_findings_record_bad_date() {
         fi
     done
     FINDINGS_FILE="$ROOT/dated.jsonl" bash "$FINDINGS" record "$rep" --date 2026-12-01 >/dev/null 2>&1 || return 1
-    grep -Fq '"first_seen": "2026-12-01"' "$ROOT/dated.jsonl" && [[ "$failed" -eq 0 ]]
+    grep -Fq '"first_seen": "2026-12-01"' "$ROOT/dated.jsonl" || return 1
+    FINDINGS_FILE="$ROOT/dated-leap.jsonl" bash "$FINDINGS" record "$rep" --date 2024-02-29 >/dev/null 2>&1 || return 1
+    grep -Fq '"first_seen": "2024-02-29"' "$ROOT/dated-leap.jsonl" && [[ "$failed" -eq 0 ]]
 }
 check "record rejects invalid or missing dates without changing findings and stores a valid date" case_findings_record_bad_date
 

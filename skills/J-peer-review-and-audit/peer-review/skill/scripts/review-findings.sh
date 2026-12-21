@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # review-findings.sh — the durable home for what reviews actually found.
 #
-#   review-findings.sh record <report.md> [--run <id>] [--scope <id>] [--kind <k>]
+#   review-findings.sh record <report.md> [--run <id>] [--scope <id>] [--kind <k>] [--date <YYYY-MM-DD>]
 #   review-findings.sh list [--status <s>] [--file <substr>] [--severity <s>] [--limit <n>]
 #   review-findings.sh set <id-prefix> <accepted|rejected|superseded|undecided> [note]
 #   review-findings.sh prior <file> [<file>...]

@@ -16,7 +16,7 @@ Für einen einzelnen Skill ersetze `<name>` durch den Namen, etwa `less-is-more`
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programmen sag deinem Agenten `install sno.ai from GitHub`.
+Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programmen sag deinem Agenten `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Eine KI eines anderen Anbieters prüft deine Änderung in einer neuen Sitzung.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Behalte den Code, der das Problem löst, und streiche unnötige Komplexität.
@@ -202,7 +202,7 @@ wieder benutzt wurden, zeigten keine Fehler; der dritte war noch gar nicht wiede
 Kopier diesen Prompt in den Chat deines Agenten:
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 Damit wird Sno Station installiert und jeder Skill samt der Programme, die er aufruft, für alle
@@ -211,7 +211,7 @@ unterstützten Agenten auf deinem Rechner eingerichtet.
 Oder füg diesen Befehl ins Terminal ein:
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **Sno Station schon installiert?** Führ `sno setup` aus, um die Skills in deine Agenten zu

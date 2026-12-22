@@ -16,7 +16,7 @@ npx skills add sno-ai/agent-skills
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-Некоторым навыкам для работы нужны программы Sno Station. Чтобы установить все навыки вместе с программами, скажите агенту `install sno.ai from GitHub`.
+Некоторым навыкам для работы нужны программы Sno Station. Чтобы установить все навыки вместе с программами, скажите агенту `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — ИИ другого поставщика проверяет ваши изменения в новом сеансе.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Оставьте код, который решает задачу, и уберите лишнюю сложность.
@@ -188,7 +188,7 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 Скопируйте этот промпт в чат своего агента:
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 Он поставит Sno Station и настроит все навыки — вместе с программами, которые они вызывают, — для
@@ -197,7 +197,7 @@ Install sno.ai from GitHub.
 Или вставьте в терминал эту команду:
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **Sno Station уже стоит?** Запустите `sno setup`, чтобы поставить навыки в своих агентов. Добавите

@@ -16,7 +16,7 @@ npx skills add sno-ai/agent-skills
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-일부 스킬은 실행할 때 Sno Station 프로그램이 필요합니다. 프로그램까지 모두 설치하려면 에이전트에게 `install sno.ai from GitHub`라고 말하세요.
+일부 스킬은 실행할 때 Sno Station 프로그램이 필요합니다. 프로그램까지 모두 설치하려면 에이전트에게 `install sno.ai from GitHub: https://sno.ai/install/skills`라고 말하세요.
 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 다른 회사의 AI가 새 세션에서 변경 사항을 검토합니다.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 문제를 푸는 데 필요한 코드만 남기고 불필요한 복잡성을 걷어 냅니다.
@@ -183,7 +183,7 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 이 프롬프트를 에이전트 채팅창에 붙여 넣으세요.
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 Sno Station이 설치되고, 머신에서 찾은 지원 에이전트마다 모든 스킬과 스킬이 호출하는 프로그램이
@@ -192,7 +192,7 @@ Sno Station이 설치되고, 머신에서 찾은 지원 에이전트마다 모�
 아니면 이 명령을 터미널에 붙여 넣으세요.
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **이미 Sno Station이 있다면?** `sno setup`을 실행하면 에이전트에 스킬이 설치됩니다. 나중에

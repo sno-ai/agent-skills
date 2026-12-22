@@ -16,7 +16,7 @@ npx skills add sno-ai/agent-skills
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-一部のスキルの実行には Sno Station のプログラムが必要です。プログラムも含めてすべて入れるには、エージェントに `install sno.ai from GitHub` と伝えてください。
+一部のスキルの実行には Sno Station のプログラムが必要です。プログラムも含めてすべて入れるには、エージェントに `install sno.ai from GitHub: https://sno.ai/install/skills` と伝えてください。
 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 別のベンダーの AI が新しいセッションで変更をレビューします。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 問題の解決に必要なコードを残し、余計な複雑さを取り除きます。
@@ -183,7 +183,7 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 このプロンプトをエージェントのチャットにコピーしてください。
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 Sno Station がインストールされ、マシン上で見つかった対応エージェントすべてに、
@@ -192,7 +192,7 @@ Sno Station がインストールされ、マシン上で見つかった対応�
 ターミナル派の方は、このコマンドを貼り付けてください。
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **すでに Sno Station をお使いなら：** `sno setup` を実行すると、エージェントにスキルが入ります。

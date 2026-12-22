@@ -16,7 +16,7 @@ To install just one, replace `<name>` with a skill name like `less-is-more`.
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-Some skills need Sno Station programs to run. For all skills and their programs, tell your agent `install sno.ai from GitHub`.
+Some skills need Sno Station programs to run. For all skills and their programs, tell your agent `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
 - [`peer-review`](skills/J-peer-review-and-audit/peer-review/) — An AI from another vendor reviews your change in a fresh session.
 - [`less-is-more`](skills/J-peer-review-and-audit/less-is-more/) — Keep the code that solves the problem and cut unnecessary complexity.
@@ -184,7 +184,7 @@ showed no failures, and the third had not been used yet.
 Copy this prompt into your agent's chat:
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 This installs Sno Station and sets up every skill, plus the programs they call,
@@ -193,7 +193,7 @@ for the supported agents it finds on your machine.
 Or paste this command into your terminal:
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **Already have Sno Station?** Run `sno setup` to install the skills into your agents.

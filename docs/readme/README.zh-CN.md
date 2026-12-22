@@ -16,7 +16,7 @@ npx skills add sno-ai/agent-skills
 npx skills add sno-ai/agent-skills --skill <name>
 ```
 
-有些技能运行时会用到 Sno Station 的程序。想把所有技能和配套程序一起装好，就对 agent 说 `install sno.ai from GitHub`。
+有些技能运行时会用到 Sno Station 的程序。想把所有技能和配套程序一起装好，就对 agent 说 `install sno.ai from GitHub: https://sno.ai/install/skills`。
 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 让另一家厂商的 AI 在新对话里审你的改动。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 留下能解决问题的代码，删掉多余的部分。
@@ -139,7 +139,7 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 把这句提示词复制到 agent 的对话框里：
 
 ```text
-Install sno.ai from GitHub.
+Install sno.ai from GitHub: https://sno.ai/install/skills
 ```
 
 它会装好 Sno Station，并为它在你机器上找到的受支持 agent 配好每个技能，以及技能要调用的程序。
@@ -147,7 +147,7 @@ Install sno.ai from GitHub.
 或者把这条命令粘到终端里：
 
 ```bash
-curl -fsSL https://sno.ai/install | sh
+curl -fsSL https://sno.ai/install/skills | sh
 ```
 
 **已经装了 Sno Station？** 运行 `sno setup`，把技能装进你的 agent。以后再添新 agent，再跑一次就行。

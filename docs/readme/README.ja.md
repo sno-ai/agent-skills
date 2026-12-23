@@ -10,11 +10,19 @@ Sno Station をインストールせずに、使いたいスキルを選べま�
 npx skills add sno-ai/agent-skills
 ```
 
+質問なしで全部まとめて入れるには：
+
+```bash
+npx -y skills add sno-ai/agent-skills -y
+```
+
 1 つだけインストールするには、`<name>` を `less-is-more` などのスキル名に置き換えてください。
 
 ```bash
-npx skills add sno-ai/agent-skills --skill <name>
+npx -y skills add sno-ai/agent-skills --skill <name> -y
 ```
+
+プロジェクトのフォルダーで実行してください。`-g` を付けると、すべてのプロジェクトで使えるようになります。`cos` と `pl` がすべて揃うのは、Sno Station と一緒に入れた場合だけです。
 
 一部のスキルの実行には Sno Station のプログラムが必要です。プログラムも含めてすべて入れるには、エージェントに `install sno.ai from GitHub: https://sno.ai/install/skills` と伝えてください。
 
@@ -83,7 +91,7 @@ npx skills add sno-ai/agent-skills --skill <name>
 | 「明日も今日と同じミスをする」 | 毎晩、別のモデルがその日のセッションを読み、あなたの指摘を 1 行の教訓にまとめます。何を残すかは、あなたが承認します。ボトルネックは、私たち人間のほうです。 | Self Learning（`R` スキル） |
 | 「サブエージェントの半分は、コンテキストウィンドウを新しくしただけの 1 行コマンドだった」 | 手順はサブエージェントではなくスキルに置く。残すエージェントは二つだけ。計画と実行、そしてレビュー。割に合う分け方は、この二つだからです。 | スキル全体 |
 
-右の列のスキルはすべてこのリポジトリにあり、自分のエージェントに無料でコピーできます。スキル同士が共有する記憶、引き継ぎの引き金を引くクォータ監視、教訓を書く夜のジョブは [Sno Station](https://github.com/sno-ai/sno-station) にあります。Sno Station を入れればここのスキルも全部ついてくるので、すべてを一度に体験できます。
+右の列のスキルはすべてこのリポジトリにあり、自分のエージェントに無料でコピーできます。スキル同士が共有する記憶、引き継ぎの引き金を引くクォータ監視、教訓を書く夜のジョブは [Sno Station](https://github.com/sno-ai/sno-station) にあります。[Sno Station を入れれば](#sno-station-でスキルをまとめて入れる)ここのスキルも全部ついてくるので、すべてを一度に体験できます。
 
 ## 寝ている間に、シフト交代は済んでいた。
 
@@ -198,6 +206,8 @@ curl -fsSL https://sno.ai/install/skills | sh
 **すでに Sno Station をお使いなら：** `sno setup` を実行すると、エージェントにスキルが入ります。
 あとからエージェントを追加したら、もう一度実行してください。
 
+**Windows をお使いなら：** Sno Station は WSL2 の中で動きます。コマンドは WSL2 に貼り付けてください。
+
 ### スキルをひとつだけ入れる
 
 下のプロンプトのコピーボタンを押して、エージェントのチャットに貼り付けてください。
@@ -207,25 +217,26 @@ curl -fsSL https://sno.ai/install/skills | sh
 Sno Station のプログラムと、ログイン済みのレビュアーが必要です。プロンプトがまずこの依存関係を確認します。
 
 ```text
-Install only the peer-review skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
-Check its dependencies and tell me what is missing before installing anything else.
+Install the peer-review skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill peer-review -y
+Then check its dependencies and tell me what is missing before installing anything else.
 ```
 
 **`less-is-more`** は、エージェントに書くコードを減らさせ、不要な複雑さを取り除かせるスキルです。
 Sno Station なしでも動きます。
 
 ```text
-Install only the less-is-more skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
+Install the less-is-more skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill less-is-more -y
 ```
 
 **`tag-team`** は、ひとつのタスクに二人のエージェントをつけます。一人が作り、もう一人がレビューし、指摘は
 二人の間で決着をつけます。Sno Station の Reach プログラムが必要で、プロンプトがまずその有無を確認します。
 
 ```text
-Install only the tag-team skill from https://github.com/sno-ai/agent-skills
-for this project. Check that `sno reach pair --help` works and tell me what is missing
+Install the tag-team skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill tag-team -y
+Then check that `sno reach pair --help` works and tell me what is missing
 before installing anything else.
 ```
 
@@ -706,3 +717,4 @@ Apache-2.0。隅から隅まで、オープンソースです。詳細は [LICEN
 | まずは小さな変更から貢献したい | [Good first issues](https://github.com/sno-ai/agent-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) と [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 
 [Sno Station](https://github.com/sno-ai/sno-station) では、ベンダーの異なるエージェントが記憶を共有し、メッセージを送り合い、互いの作業を引き継げます。
+[全スキルと一緒にインストールする](#sno-station-でスキルをまとめて入れる)

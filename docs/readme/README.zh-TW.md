@@ -10,11 +10,19 @@
 npx skills add sno-ai/agent-skills
 ```
 
+想一次全部裝好、中間不用回答任何問題：
+
+```bash
+npx -y skills add sno-ai/agent-skills -y
+```
+
 只想裝一個的話，把 `<name>` 換成技能名稱，例如 `less-is-more`。
 
 ```bash
-npx skills add sno-ai/agent-skills --skill <name>
+npx -y skills add sno-ai/agent-skills --skill <name> -y
 ```
+
+請在你的專案資料夾裡執行；加上 `-g` 就會裝給所有專案使用。`cos` 和 `pl` 要連同 Sno Station 一起裝才完整。
 
 有些技能執行時會用到 Sno Station 的程式。想把所有技能和配套程式一起裝好，就跟 agent 說 `install sno.ai from GitHub: https://sno.ai/install/skills`。
 
@@ -79,7 +87,7 @@ npx skills add sno-ai/agent-skills --skill <name>
 | 「明天它照樣犯今天的錯。」 | 每天晚上由另一個模型讀當天的 session，把你的糾正濃縮成一行一條的教訓，留下哪些由你批准。真正的瓶頸，是我們人。 | Self Learning（`R` 技能） |
 | 「我的 subagent 有一半，說穿了只是多開一個新 context window 的一行指令。」 | 流程寫在技能裡，不是寫成 subagent。只留兩個 agent：一個管規劃與執行，一個管審查，因為只有這兩種拆法划算。 | 整套技能 |
 
-右欄的每個技能都在這個 repo 裡，免費複製到你自己的 agent。它們共用的記憶、觸發交接的額度監看、每晚寫教訓的流程，則放在 [Sno Station](https://github.com/sno-ai/sno-station)；裝了它，這裡的每個技能也跟著到位，一次拿到完整體驗。
+右欄的每個技能都在這個 repo 裡，免費複製到你自己的 agent。它們共用的記憶、觸發交接的額度監看、每晚寫教訓的流程，則放在 [Sno Station](https://github.com/sno-ai/sno-station)；[裝了它](#透過-sno-station-一次裝好所有技能)，這裡的每個技能也跟著到位，一次拿到完整體驗。
 
 ## 我去睡了，它們自己交班。
 
@@ -177,6 +185,8 @@ curl -fsSL https://sno.ai/install/skills | sh
 **已經有 Sno Station 了？** 執行 `sno setup`，把技能裝進你的 agent。
 之後多裝了新的 agent，再跑一次就好。
 
+**用 Windows？** Sno Station 要在 WSL2 裡執行，把指令貼到 WSL2 裡就行。
+
 ### 只裝一個技能
 
 按下面任一段提示的複製按鈕，貼到 agent 的對話框。
@@ -186,25 +196,26 @@ agent 會自己找到並安裝技能，你不用自己下載或複製檔案。
 它需要 Sno Station 的程式，以及一個已登入的審查者。這段提示會先檢查這些相依項目。
 
 ```text
-Install only the peer-review skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
-Check its dependencies and tell me what is missing before installing anything else.
+Install the peer-review skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill peer-review -y
+Then check its dependencies and tell me what is missing before installing anything else.
 ```
 
 **`less-is-more`** 幫 agent 少寫程式碼、拿掉不必要的複雜度。
 沒有 Sno Station 也能用。
 
 ```text
-Install only the less-is-more skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
+Install the less-is-more skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill less-is-more -y
 ```
 
 **`tag-team`** 讓兩個 agent 合作同一個任務：一個做，一個審，發現的問題由它們自己談妥。
 它需要 Sno Station 的 Reach 程式，這段提示會先確認有沒有。
 
 ```text
-Install only the tag-team skill from https://github.com/sno-ai/agent-skills
-for this project. Check that `sno reach pair --help` works and tell me what is missing
+Install the tag-team skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill tag-team -y
+Then check that `sno reach pair --help` works and tell me what is missing
 before installing anything else.
 ```
 
@@ -636,4 +647,4 @@ Apache-2.0。從裡到外，全部開源。詳見 [LICENSE](../../LICENSE)。
 | 想問問題，或秀一下你做的東西 | [Discussions](https://github.com/sno-ai/agent-skills/discussions) |
 | 想從一個小改動開始貢獻 | [Good first issues](https://github.com/sno-ai/agent-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) 和 [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 
-透過 [Sno Station](https://github.com/sno-ai/sno-station)，不同廠商的 agent 就能共用記憶、互傳訊息、接手彼此的工作。
+透過 [Sno Station](https://github.com/sno-ai/sno-station)，不同廠商的 agent 就能共用記憶、互傳訊息、接手彼此的工作。[連同所有技能一起裝好](#透過-sno-station-一次裝好所有技能)。

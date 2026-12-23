@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "sno-agent-skills",
-      "description": "All Sno Agent Skills. Most need the Sno Station programs that `sno setup` installs.",
+      "description": "All Sno Agent Skills. Most need the programs of Sno Station: https://sno.ai/install/skills",
       "source": "./",
       "strict": false,
       "skills": [

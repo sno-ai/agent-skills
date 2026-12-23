@@ -10,11 +10,19 @@ Sno Station을 설치하지 않고도 원하는 스킬을 고를 수 있습니�
 npx skills add sno-ai/agent-skills
 ```
 
+질문 없이 전부 설치하려면:
+
+```bash
+npx -y skills add sno-ai/agent-skills -y
+```
+
 하나만 설치하려면 `<name>`을 `less-is-more` 같은 스킬 이름으로 바꾸세요.
 
 ```bash
-npx skills add sno-ai/agent-skills --skill <name>
+npx -y skills add sno-ai/agent-skills --skill <name> -y
 ```
+
+프로젝트 폴더에서 실행하세요. `-g`를 붙이면 모든 프로젝트에 설치됩니다. `cos`와 `pl`은 Sno Station과 함께 설치해야 온전히 갖춰집니다.
 
 일부 스킬은 실행할 때 Sno Station 프로그램이 필요합니다. 프로그램까지 모두 설치하려면 에이전트에게 `install sno.ai from GitHub: https://sno.ai/install/skills`라고 말하세요.
 
@@ -83,7 +91,7 @@ npx skills add sno-ai/agent-skills --skill <name>
 | "내일도 오늘이랑 똑같은 실수를 해요." | 매일 밤 별도의 모델이 그날 세션을 읽고, 여러분이 바로잡은 내용을 한 줄짜리 교훈으로 만듭니다. 무엇을 남길지는 여러분이 승인합니다. 병목은 사람 쪽입니다. | Self Learning (`R` 스킬) |
 | "서브에이전트 절반은 컨텍스트 창만 새로 받은 한 줄짜리 명령이었어요." | 절차는 서브에이전트가 아니라 스킬에 둡니다. 에이전트는 둘만 남깁니다. 계획과 실행, 그리고 리뷰. 값을 하는 분업은 이 두 가지뿐이니까요. | 스킬 전체 |
 
-오른쪽 칸의 스킬은 전부 이 저장소에 있고, 여러분의 에이전트에 공짜로 복사해 쓸 수 있습니다. 스킬들이 같이 쓰는 메모리, 인수인계를 터뜨리는 사용량 감시, 교훈을 써 내는 야간 실행은 [Sno Station](https://github.com/sno-ai/sno-station)에 있습니다. Sno Station을 설치하면 여기 있는 스킬도 전부 같이 들어오니, 한 번에 전부를 경험할 수 있습니다.
+오른쪽 칸의 스킬은 전부 이 저장소에 있고, 여러분의 에이전트에 공짜로 복사해 쓸 수 있습니다. 스킬들이 같이 쓰는 메모리, 인수인계를 터뜨리는 사용량 감시, 교훈을 써 내는 야간 실행은 [Sno Station](https://github.com/sno-ai/sno-station)에 있습니다. [Sno Station을 설치하면](#sno-station으로-스킬-전부-설치) 여기 있는 스킬도 전부 같이 들어오니, 한 번에 전부를 경험할 수 있습니다.
 
 ## 나는 잤다. 에이전트들은 교대했다.
 
@@ -198,6 +206,8 @@ curl -fsSL https://sno.ai/install/skills | sh
 **이미 Sno Station이 있다면?** `sno setup`을 실행하면 에이전트에 스킬이 설치됩니다. 나중에
 에이전트를 하나 더 들이면 한 번 더 실행하세요.
 
+**Windows를 쓰나요?** Sno Station은 WSL2 안에서 돌아갑니다. 명령을 WSL2에 붙여 넣으세요.
+
 ### 스킬 하나만 설치
 
 아래 프롬프트 중 하나를 복사 버튼으로 복사해 에이전트 채팅창에 붙여 넣으세요. 에이전트가 스킬을
@@ -207,25 +217,26 @@ curl -fsSL https://sno.ai/install/skills | sh
 프로그램과 로그인된 리뷰어가 필요합니다. 프롬프트가 이 의존성부터 확인합니다.
 
 ```text
-Install only the peer-review skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
-Check its dependencies and tell me what is missing before installing anything else.
+Install the peer-review skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill peer-review -y
+Then check its dependencies and tell me what is missing before installing anything else.
 ```
 
 **`less-is-more`** 스킬은 에이전트가 코드를 덜 쓰고 쓸데없는 복잡도를 걷어 내게 돕습니다. Sno Station
 없이도 돌아갑니다.
 
 ```text
-Install only the less-is-more skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
+Install the less-is-more skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill less-is-more -y
 ```
 
 **`tag-team`** 스킬은 한 작업에 에이전트 둘을 붙입니다. 하나는 만들고 하나는 리뷰하며, 지적 사항은
 둘이 알아서 정리합니다. Sno Station의 Reach 프로그램이 필요합니다. 프롬프트가 그것부터 확인합니다.
 
 ```text
-Install only the tag-team skill from https://github.com/sno-ai/agent-skills
-for this project. Check that `sno reach pair --help` works and tell me what is missing
+Install the tag-team skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill tag-team -y
+Then check that `sno reach pair --help` works and tell me what is missing
 before installing anything else.
 ```
 
@@ -699,3 +710,4 @@ Apache-2.0. 처음부터 끝까지 오픈소스입니다. [LICENSE](../../LICENS
 | 처음 해 볼 만한 작은 기여 | [Good first issues](https://github.com/sno-ai/agent-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)와 [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 
 [Sno Station](https://github.com/sno-ai/sno-station)에서는 서로 다른 회사의 에이전트들이 기억을 공유하고 메시지를 주고받으며 서로의 작업을 이어 갈 수 있습니다.
+[모든 스킬과 함께 설치하기](#sno-station으로-스킬-전부-설치)

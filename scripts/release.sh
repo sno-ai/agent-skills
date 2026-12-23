@@ -27,7 +27,7 @@ cd "$repo"
 
 # shellcheck disable=SC2016  # the backticks are Markdown, not command substitution
 notes() {
-  printf '# Sno Agent Skills %s\n\nThe team skills your agents share: peer review, handoff, delegation, reporting and learning from mistakes. Install them with `sno setup`.\n\nAlready installed? Run `sno update`.\n' "$1"
+  printf '# Sno Agent Skills %s\n\nThe team skills your agents share: peer review, handoff, delegation, reporting and learning from mistakes. Install them with `npx -y skills add sno-ai/agent-skills -y`, or together with Sno Station and the programs they call: `curl -fsSL https://sno.ai/install/skills | sh`.\n\nAlready installed? Run `sno update`.\n' "$1"
 }
 
 case "${1:-}" in

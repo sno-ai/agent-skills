@@ -10,11 +10,19 @@
 npx skills add sno-ai/agent-skills
 ```
 
+Чтобы установить все навыки без вопросов:
+
+```bash
+npx -y skills add sno-ai/agent-skills -y
+```
+
 Чтобы установить один навык, замените `<name>` его названием, например `less-is-more`.
 
 ```bash
-npx skills add sno-ai/agent-skills --skill <name>
+npx -y skills add sno-ai/agent-skills --skill <name> -y
 ```
+
+Запускайте команды в папке проекта или добавьте `-g`, чтобы установить навыки для всех проектов. `cos` и `pl` полностью ставятся только вместе с Sno Station.
 
 Некоторым навыкам для работы нужны программы Sno Station. Чтобы установить все навыки вместе с программами, скажите агенту `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
@@ -83,7 +91,7 @@ npx skills add sno-ai/agent-skills --skill <name>
 | «Завтра он сделает ту же ошибку, что и сегодня». | Каждую ночь отдельная модель читает дневные сессии, превращает ваши поправки в уроки на одну строку, а что оставить — утверждаете вы. Узкое место здесь — мы сами. | Self Learning (навыки `R`) |
 | «Половина моих сабагентов — это, по сути, однострочники со свежим контекстным окном». | Процедуры живут в навыках, а не в сабагентах. Агентов остаётся два — один на план и исполнение, другой на ревью, потому что окупаются именно эти два разделения. | весь набор |
 
-Каждый навык из правой колонки лежит в этом репозитории, и его можно бесплатно скопировать в своих агентов. Общая память, слежение за квотой, которое запускает передачу дел, и ночной прогон, который пишет уроки, живут в [Sno Station](https://github.com/sno-ai/sno-station); поставьте её — и все навыки отсюда придут вместе с ней, так что вы получите всё сразу.
+Каждый навык из правой колонки лежит в этом репозитории, и его можно бесплатно скопировать в своих агентов. Общая память, слежение за квотой, которое запускает передачу дел, и ночной прогон, который пишет уроки, живут в [Sno Station](https://github.com/sno-ai/sno-station); [поставьте её](#все-навыки-вместе-с-sno-station) — и все навыки отсюда придут вместе с ней, так что вы получите всё сразу.
 
 ## Я лёг спать. Они сдали смену.
 
@@ -203,6 +211,8 @@ curl -fsSL https://sno.ai/install/skills | sh
 **Sno Station уже стоит?** Запустите `sno setup`, чтобы поставить навыки в своих агентов. Добавите
 потом ещё одного агента — запустите ещё раз.
 
+**Работаете в Windows?** Sno Station запускается внутри WSL2: вставьте команду там.
+
 ### Один навык
 
 Скопируйте любой из промптов ниже кнопкой копирования и вставьте в чат агента. Агент сам найдёт и
@@ -213,25 +223,26 @@ curl -fsSL https://sno.ai/install/skills | sh
 зависимости.
 
 ```text
-Install only the peer-review skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
-Check its dependencies and tell me what is missing before installing anything else.
+Install the peer-review skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill peer-review -y
+Then check its dependencies and tell me what is missing before installing anything else.
 ```
 
 **`less-is-more`** помогает агенту писать меньше кода и выкидывать лишнюю сложность. Работает и
 без Sno Station.
 
 ```text
-Install only the less-is-more skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
+Install the less-is-more skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill less-is-more -y
 ```
 
 **`tag-team`** сажает на одну задачу двух агентов: один делает, другой проверяет, а замечания они
 разбирают между собой. Нужна программа Reach из Sno Station. Промпт сначала проверяет её наличие.
 
 ```text
-Install only the tag-team skill from https://github.com/sno-ai/agent-skills
-for this project. Check that `sno reach pair --help` works and tell me what is missing
+Install the tag-team skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill tag-team -y
+Then check that `sno reach pair --help` works and tell me what is missing
 before installing anything else.
 ```
 
@@ -739,3 +750,4 @@ Apache-2.0. Открытый код от края до края. См. [LICENSE]
 | Небольшое первое изменение | [Good first issues](https://github.com/sno-ai/agent-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) и [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 
 В [Sno Station](https://github.com/sno-ai/sno-station) агенты разных поставщиков пользуются общей памятью, обмениваются сообщениями и продолжают работу друг друга.
+[Установить вместе со всеми навыками](#все-навыки-вместе-с-sno-station).

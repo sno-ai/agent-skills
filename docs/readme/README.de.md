@@ -10,11 +10,19 @@ Wähle Skills aus, ohne Sno Station zu installieren.
 npx skills add sno-ai/agent-skills
 ```
 
+Alle auf einmal, ohne Rückfragen:
+
+```bash
+npx -y skills add sno-ai/agent-skills -y
+```
+
 Für einen einzelnen Skill ersetze `<name>` durch den Namen, etwa `less-is-more`.
 
 ```bash
-npx skills add sno-ai/agent-skills --skill <name>
+npx -y skills add sno-ai/agent-skills --skill <name> -y
 ```
+
+Führ die Befehle in deinem Projektordner aus, oder häng `-g` an, um für alle Projekte zu installieren. `cos` und `pl` sind nur mit Sno Station vollständig.
 
 Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programmen sag deinem Agenten `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
@@ -87,7 +95,7 @@ Du arbeitest weiter wie bisher, mit dem Agenten deiner Wahl. Und dann:
 | „Morgen macht er denselben Fehler wie heute.“ | Jede Nacht liest ein separates Modell die Sitzungen des Tages, macht aus deinen Korrekturen einzeilige Lektionen, und du gibst frei, was bleibt. Der Engpass sind wir. | Self Learning (`R`-Skills) |
 | „Die Hälfte meiner Subagenten waren aufgeblasene Einzeiler mit frischem Kontextfenster.“ | Abläufe gehören in Skills, nicht in Subagenten. Zwei Agenten bleiben, einmal für Planung und Ausführung und einmal fürs Review, weil sich genau diese zwei Aufteilungen auszahlen. | das ganze Set |
 
-Jeder Skill aus der rechten Spalte liegt in diesem Repository, kostenlos zum Kopieren in deine eigenen Agenten. Das gemeinsame Gedächtnis, die Kontingent-Überwachung, die die Übergabe auslöst, und der nächtliche Lauf, der die Lektionen schreibt, wohnen in [Sno Station](https://github.com/sno-ai/sno-station). Installier das, und jeder Skill hier ist mit dabei: das volle Erlebnis auf einen Schlag.
+Jeder Skill aus der rechten Spalte liegt in diesem Repository, kostenlos zum Kopieren in deine eigenen Agenten. Das gemeinsame Gedächtnis, die Kontingent-Überwachung, die die Übergabe auslöst, und der nächtliche Lauf, der die Lektionen schreibt, wohnen in [Sno Station](https://github.com/sno-ai/sno-station). [Installier das](#alle-skills-mit-sno-station), und jeder Skill hier ist mit dabei: das volle Erlebnis auf einen Schlag.
 
 ## Ich lag im Bett. Die Agenten machten Schichtwechsel.
 
@@ -217,6 +225,8 @@ curl -fsSL https://sno.ai/install/skills | sh
 **Sno Station schon installiert?** Führ `sno setup` aus, um die Skills in deine Agenten zu
 installieren. Kommt später ein weiterer Agent dazu, einfach noch mal ausführen.
 
+**Unter Windows?** Sno Station läuft in WSL2; füg den Befehl dort ein.
+
 ### Einen einzelnen Skill installieren
 
 Nimm den Kopier-Button an einem der Prompts unten und füg den Text in den Chat deines Agenten ein.
@@ -226,25 +236,26 @@ Dein Agent findet und installiert den Skill; selbst herunterladen oder Dateien k
 Dafür braucht es Programme von Sno Station und einen angemeldeten Reviewer. Der Prompt prüft diese Abhängigkeiten zuerst.
 
 ```text
-Install only the peer-review skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
-Check its dependencies and tell me what is missing before installing anything else.
+Install the peer-review skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill peer-review -y
+Then check its dependencies and tell me what is missing before installing anything else.
 ```
 
 **`less-is-more`** hilft deinem Agenten, weniger Code zu schreiben und unnötige Komplexität loszuwerden.
 Läuft auch ohne Sno Station.
 
 ```text
-Install only the less-is-more skill from https://github.com/sno-ai/agent-skills
-for this project, including its scripts and references.
+Install the less-is-more skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill less-is-more -y
 ```
 
 **`tag-team`** setzt zwei Agenten auf eine Aufgabe: Einer baut, der andere prüft, und die Befunde
 klären sie unter sich. Dafür braucht es das Reach-Programm von Sno Station. Der Prompt prüft das zuerst.
 
 ```text
-Install only the tag-team skill from https://github.com/sno-ai/agent-skills
-for this project. Check that `sno reach pair --help` works and tell me what is missing
+Install the tag-team skill for this project with this command:
+npx -y skills add sno-ai/agent-skills --skill tag-team -y
+Then check that `sno reach pair --help` works and tell me what is missing
 before installing anything else.
 ```
 
@@ -761,3 +772,4 @@ Apache-2.0. Open Source, von vorn bis hinten. Siehe [LICENSE](../../LICENSE).
 | Eine kleine erste Änderung | [Good first issues](https://github.com/sno-ai/agent-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) und [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 
 Mit [Sno Station](https://github.com/sno-ai/sno-station) teilen sich Agenten verschiedener Anbieter ein Gedächtnis, schicken sich Nachrichten und übernehmen Aufgaben voneinander.
+[Mit allen Skills installieren](#alle-skills-mit-sno-station).

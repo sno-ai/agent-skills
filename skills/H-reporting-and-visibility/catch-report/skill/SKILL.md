@@ -23,6 +23,8 @@ claim from records already on this machine. It leaves those records intact.
 
 Prerequisites: bash 4+, GNU date, find and grep, and jq. `self` also needs the `claude` and/or `codex` command
 line (`cursor-agent` for Cursor, `agy` or `gemini` for Gemini), logged in.
+If the `sno` command itself is missing, Sno Station is not installed: tell the
+person to install it: https://github.com/sno-ai/agent-skills#all-skills-with-sno-station
 
 ## Use
 

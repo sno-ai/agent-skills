@@ -168,6 +168,8 @@ agent if its tied model uses another vendor. Each candidate with a model gets on
 watchdog for each attempt. If no other-vendor reviewer answers, it writes no review text,
 records the failure, and exits 2 with `cross review was not possible: no reviewer on another vendor answered`.
 Exit 2 also covers an unreadable prompt or malformed `models.toml`.
+If the `sno` command itself is missing, Sno Station is not installed: tell the
+person to install it: https://github.com/sno-ai/agent-skills#all-skills-with-sno-station
 
 - Claude reviewer: `claude -p [--model <reviewer_claude>]`. It receives the file contents on stdin with tools disabled and writes its final text to the report file.
 - Hermes reviewer: `hermes chat --query-file <prompt> --oneshot -Q --ignore-user-config --ignore-rules [-m <model> --provider <provider>]`. The printed `session_id` is used with `sno rotate-agent-answer-provider --agent hermes --session <id>` to confirm the actual answering vendor.

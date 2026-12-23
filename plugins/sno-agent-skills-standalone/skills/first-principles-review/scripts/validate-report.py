@@ -160,6 +160,8 @@ def validate(path: Path) -> list[str]:
     errors: list[str] = []
     try:
         text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return [f"{path} cannot be read as UTF-8"]
     except OSError as error:
         return [str(error)]
 

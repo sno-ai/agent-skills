@@ -93,7 +93,7 @@ export PICK_FIXTURE="$root/pick.json" STATS_FILE="$root/stats.jsonl" REVIEW_OUTP
 tests=0 failures=0
 
 run_case() {
-    local name="$1" status=0 PATH="$PATH" MAX_RETRIES=0 BACKOFF_BASE_SECS=0
+    local name="$1" status=0 PATH="$PATH" MAX_RETRIES=0 BACKOFF_BASE_SECS=0 STALL_SECS=2
     unset REVIEW_CALLER REVIEW_AUTHOR_MODEL SNO_REACH_ADDR CODEX_THREAD_ID CLAUDECODE
     unset REVIEW_REVIEWER REVIEW_AUTHOR PS_TREE ANSWER_PROVIDER FAIL_AGENT RUN_MODE MAX_FILES_PER_WAVE
     export REVIEW_CALLER=claude-code
@@ -103,8 +103,8 @@ run_case() {
         author-claude) export REVIEW_AUTHOR=claude ;;
         configured-model) candidates='[{"agent":"codex","provider":"openai","vendor":"openai"}]' ;;
         codex-candidate-model) candidates='[{"agent":"codex","model":"gpt-x","provider":"openai","vendor":"openai"}]' ;;
-        claude-model-failover)
-            export REVIEW_CALLER=codex MAX_RETRIES=1 BACKOFF_BASE_SECS
+        claude-model-failover) 
+            export REVIEW_CALLER=codex MAX_RETRIES=1 BACKOFF_BASE_SECS STALL_SECS=1
             vendor=openai
             candidates='[{"agent":"claude-code","model":"claude-opus-x"},{"agent":"claude-code","model":"claude-sonnet-x"}]' ;;
         hermes-author|seat-hermes|ancestor-hermes)

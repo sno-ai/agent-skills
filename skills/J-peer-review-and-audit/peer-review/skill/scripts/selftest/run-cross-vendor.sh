@@ -57,6 +57,8 @@ elif agent == 'openclaw':
     print(json.dumps({'result': {'payloads': [{'text': text}]}}))
 elif agent == 'gemini':
     print(json.dumps({'response': text}))
+elif agent == 'claude':
+    print(json.dumps({'type': 'result', 'is_error': False, 'result': text}))
 else:
     print(text)
 PY

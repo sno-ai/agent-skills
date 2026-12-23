@@ -162,6 +162,9 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 - **Reihenfolge, Anteile und feste Zuordnung.** Eine Zeile wird Gruppe für Gruppe abgearbeitet.
   Innerhalb einer Gruppe teilen sich die Agenten die Arbeit nach Gewichtung. Endet die Zeile mit
   `"default"`, geht es mit der Standardzeile weiter. Sonst bleibt die Zuordnung fest.
+- **Prüfer wechseln sich ab, das Ergebnis entscheidet.** In der Standardzeile kommt öfter dran, wessen
+  Funde sich bestätigt haben. Die zweite Runde geht an jemanden, der die Arbeit noch nicht gesehen hat.
+  Schreibst du für einen Agenten eine eigene Zeile, bleibt es bei deiner Reihenfolge.
 - **Kontingent zuerst.** Bevor ein Agent Arbeit bekommt, wird sein Kontingent abgefragt. Zählt
   der Anbieter pro Modell, wird das Kontingent des jeweiligen Modells geprüft. Kein Kontingent,
   keine Anmeldung, ein Zeitlimit oder eine leere Antwort: Dann ist der Nächste dran.

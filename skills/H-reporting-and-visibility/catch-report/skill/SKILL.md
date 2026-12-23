@@ -57,7 +57,7 @@ person to install it: https://github.com/sno-ai/agent-skills#all-skills-with-sno
    not seen.
 4. For the details behind a number: `sno catch-report run` prints the review records (reviews started, finished,
    refused and never finished; per reviewer model the high and medium findings and `fix-now`; verdicts;
-   the five reviews with the most `fix-now`; findings the owner has ruled on), and `sno catch-report self --list`
+   the five reviews with the most `fix-now`; findings already ruled on), and `sno catch-report self --list`
    prints each self-check moment with the model's verdict. Both take `--stats FILE` and `--findings FILE` for
    records kept elsewhere. The records are `~/.local/state/codex-review-stats.jsonl` and
    `~/.local/state/codex-reviews/findings.jsonl`.

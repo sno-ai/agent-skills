@@ -158,6 +158,9 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 - **Ordre, répartition et choix fixes.** Chaque ligne est essayée groupe par groupe. Dans un
   groupe, les agents se partagent le travail selon leur poids. Si la ligne se termine par
   `"default"`, on passe à la ligne par défaut. Sinon, le choix reste fixe.
+- **Les relecteurs se relaient, les résultats décident.** Avec la ligne par défaut, celui dont les
+  trouvailles se sont confirmées est choisi plus souvent, et le deuxième tour va à un relecteur qui n'a
+  pas encore vu le travail. Écrivez une ligne pour un agent, et ses relectures suivent votre ordre.
 - **Le quota d'abord.** Le quota de chaque agent est consulté avant de lui donner du travail.
   Si l'éditeur compte par modèle, on vérifie le quota du modèle concerné. Quota épuisé, agent
   déconnecté, délai dépassé ou réponse vide : dans tous ces cas, on passe au suivant.

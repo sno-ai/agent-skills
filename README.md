@@ -153,6 +153,9 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 
 - **Order, share and pins.** A row is tried group by group; inside a group, agents share the work by weight. A
   row that ends in `"default"` falls through to the default row; one that does not is a fixed pairing.
+- **Reviewers take turns, and results decide.** Under the default row, a reviewer whose findings proved real is
+  picked more often, and a second round goes to one that has not seen the work yet. Write a row for an agent and
+  its reviews keep your order.
 - **Quota first.** Every agent's quota is read before it gets work, per model where the vendor counts models
   separately. No quota, signed out, a timeout or an empty answer all mean the same thing: the next one takes it.
 - **A different vendor, always.** A review, a second look or a pair partner is never from the author's own

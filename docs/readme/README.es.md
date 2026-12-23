@@ -158,6 +158,9 @@ codex       = [ { grok = 1 }, { claude-code = 1 }, "default" ]
 - **Orden, reparto y asignaciones fijas.** Cada fila se prueba grupo por grupo. Dentro de
   cada grupo, los agentes se reparten el trabajo según sus pesos. Si la fila termina en
   `"default"`, se pasa a la fila por defecto. Si no, la asignación es fija.
+- **Los revisores se turnan y mandan los resultados.** En la fila por defecto se elige más a menudo a
+  quien encontró problemas que resultaron reales, y la segunda ronda va a quien aún no ha visto el
+  trabajo. Si escribes una fila para un agente, sus revisiones siguen tu orden.
 - **Primero, la cuota.** Se consulta la cuota de cada agente antes de darle trabajo. Si el
   proveedor lleva la cuenta por modelo, se consulta la del modelo en cuestión. Si no hay
   cuota, la sesión está cerrada, se agota el tiempo de espera o la respuesta llega vacía,

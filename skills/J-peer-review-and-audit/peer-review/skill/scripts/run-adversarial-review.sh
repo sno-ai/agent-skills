@@ -651,8 +651,9 @@ record_stats() { # $1=outcome $2=report-file(optional)
         (( p1 + p2 + p3 == 0 )) || empty=false
         [[ "$author_harness" != claude ]] || author_harness=claude-code
         project="$(git rev-parse --show-toplevel 2>/dev/null)" || project="$PWD"
-        send_event review.run "--agent=$REVIEW_CALLER" "--project=$project" \
-            "--author_harness=$author_harness" "--reviewer_harness=$reviewer_harness" \
+        # The event names Antigravity gemini and refuses agy.
+        send_event review.run "--agent=${REVIEW_CALLER/#agy/gemini}" "--project=$project" \
+            "--author_harness=${author_harness/#agy/gemini}" "--reviewer_harness=${reviewer_harness/#agy/gemini}" \
             "--findings_p1=$p1" "--findings_p2=$p2" "--findings_p3=$p3" \
             "--empty=$empty" "--duration_ms=$((dur * 1000))"
     fi

@@ -263,8 +263,9 @@ if name == 'local-answer': expected_vendor = 'local:local-qwen'
 if name in ('other-answer', 'agy-review'): expected_vendor = 'google'
 assert end['reviewer_vendor'] == expected_vendor, end
 event = next(c for c in calls if c[:3] == ['observe', 'append', 'review.run'])
-assert '--agent=' + caller in event and '--author_harness=' + caller in event, event
-assert '--reviewer_harness=' + reviewer in event, event
+event_name = lambda agent: 'gemini' if agent == 'agy' else agent
+assert '--agent=' + event_name(caller) in event and '--author_harness=' + event_name(caller) in event, event
+assert '--reviewer_harness=' + event_name(reviewer) in event, event
 pick = next(c for c in calls if c[0] == 'subscription-quota-check')
 assert pick[pick.index('--from') + 1] == caller, pick
 assert pick[pick.index('--pick') + 1] == 'review', pick

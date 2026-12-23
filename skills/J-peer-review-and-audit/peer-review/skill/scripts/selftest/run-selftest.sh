@@ -303,7 +303,7 @@ case_agy_detected_from_agy() {
     env -u REVIEW_CALLER CLAUDECODE=1 STUB_MODE=ok "$ROOT/agy-proc/agy" \
         bash -c "$(declare -f agy_run); ROOT='$ROOT' REVIEW='$REVIEW' TARGET='$TARGET' OBSERVE_LOG='$OBSERVE_LOG' GEMINI_CAPTURE='$GEMINI_CAPTURE' agy_run '$ROOT/gemini-detect.md'" || return 1
     grep -q 'stub finding' "$ROOT/gemini-detect.md" || return 1
-    grep -Eq '^append review.run --agent=agy --project=/[^ ]+ --author_harness=agy --reviewer_harness=codex ' "$OBSERVE_LOG"
+    grep -Eq '^append review.run --agent=gemini --project=/[^ ]+ --author_harness=gemini --reviewer_harness=codex ' "$OBSERVE_LOG"
 }
 check "an agy caller is found from its agy process ahead of Claude's marker and is reviewed by Codex" case_agy_detected_from_agy
 case_agy_named_reviewer_agy() {
@@ -315,7 +315,7 @@ case_agy_named_reviewer_agy() {
     IFS='|' read -r run_cwd child < "$GEMINI_CAPTURE.env"
     [[ "$child" == 1 && "$run_cwd" != "$PWD" && ! -e "$run_cwd" ]] || return 1
     jq -e '.event == "user" and (.message.content | startswith("[sno-oneshot]") and contains("export const a = 1;"))' "$GEMINI_CAPTURE.stdin" >/dev/null || return 1
-    grep -Eq -- '--author_harness=claude-code --reviewer_harness=agy ' "$OBSERVE_LOG"
+    grep -Eq -- '--author_harness=claude-code --reviewer_harness=gemini ' "$OBSERVE_LOG"
 }
 check "a named agy reviewer runs agy read-only in an empty folder with the review as a stream-json message" case_agy_named_reviewer_agy
 

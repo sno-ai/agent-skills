@@ -1006,7 +1006,7 @@ run_reviewer_once() {
 
     while kill -0 "$ACTIVE_PID" 2>/dev/null; do
         sleep "$POLL_SECS"
-    kill -0 "$ACTIVE_PID" 2>/dev/null || break
+        kill -0 "$ACTIVE_PID" 2>/dev/null || break
         now=$(date +%s)
         cur_size=$(activity_size "$stdout_file" "$stderr_file" "$last_msg_file")
         if [[ "$cur_size" -gt "$last_size" ]]; then

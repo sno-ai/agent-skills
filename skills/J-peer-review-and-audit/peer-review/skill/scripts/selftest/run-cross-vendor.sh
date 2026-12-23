@@ -104,7 +104,7 @@ run_case() {
         configured-model) candidates='[{"agent":"codex","provider":"openai","vendor":"openai"}]' ;;
         codex-candidate-model) candidates='[{"agent":"codex","model":"gpt-x","provider":"openai","vendor":"openai"}]' ;;
         claude-model-failover)
-            export REVIEW_CALLER=codex MAX_RETRIES=1 BACKOFF_BASE_SECS STALL_SECS=1
+            export REVIEW_CALLER=codex MAX_RETRIES=1 STALL_SECS=1 BACKOFF_BASE_SECS
             vendor=openai
             candidates='[{"agent":"claude-code","model":"claude-opus-x"},{"agent":"claude-code","model":"claude-sonnet-x"}]' ;;
         hermes-author|seat-hermes|ancestor-hermes)

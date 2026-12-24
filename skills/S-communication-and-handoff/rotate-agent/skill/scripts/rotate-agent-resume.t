@@ -55,15 +55,15 @@ if [[ "$verb" == call ]]; then
   fi
   exit 0
 fi
-seat=''; kind="${1:-}"
+seat=''; choice=''; kind="${1:-}"
 while (( $# )); do
-  case "$1" in --as) seat="$2"; shift ;; esac
+  case "$1" in --as) seat="$2"; shift ;; --model|--provider) choice+=" $1 $2"; shift ;; esac
   shift
 done
 case "$verb" in
   init|watch) exit 0 ;;
   spawn)
-    printf '%s %s\n' "$kind" "$seat" >>"$FIXTURE_ROOT/spawned"
+    printf '%s %s%s\n' "$kind" "$seat" "$choice" >>"$FIXTURE_ROOT/spawned"
     [[ -z "${SPAWN_FAIL:-}" ]] || { printf 'external startup failed\n' >&2; exit 1; }
     mkdir -p "$SNO_REACH_STATE_ROOT/$seat"
     printf '{}\n' >"$SNO_REACH_STATE_ROOT/$seat/reachable.json" ;;
@@ -180,4 +180,9 @@ for receiver in grok opencode; do
     grep -q '^rebuilt next_action=unfinished ' "$root/out" || fail "$receiver receiver did not rebuild and take ownership"
   ok "Reach can rebuild with $receiver when the original agent runs out of quota"
 done
+reset_calls
+printf '#!/usr/bin/env bash\nexit 0\n' >"$root/bin/opencode"; chmod +x "$root/bin/opencode"
+[[ "$(QUOTA_VERDICT=wait run --to opencode --model free-model --provider opencode --cwd "$root/work" --checkpoint "$record" --work joined --checkpoint-cmd "$checkpoint_cmd")" == 0 ]] &&
+  grep -q '^opencode [^ ]* --model opencode/free-model$' "$root/spawned" || fail 'OpenCode takes one provider/model, not a separate provider'
+ok "the pick's separate model and provider start OpenCode as provider/model"
 printf '1..%s\n' "$count"

@@ -41,6 +41,8 @@ esac
 CLI="$TO" KIND="$TO"
 case "$TO" in claude-code) CLI=claude; KIND=claude ;; agy) KIND=gemini ;; esac
 [[ "$TO" != hermes || ( -n "$MODEL" && -n "$PROVIDER" ) ]] || usage
+# OpenCode names a model provider/model; the handoff pick lists the two parts separately.
+[[ "$TO" != opencode || -z "$MODEL" || -z "$PROVIDER" ]] || { MODEL="$PROVIDER/${MODEL#"$PROVIDER/"}"; PROVIDER=""; }
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEADLINE=$((SECONDS + 285))
 bounded() {

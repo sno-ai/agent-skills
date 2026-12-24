@@ -159,6 +159,10 @@ for pair in 'grok opencode' 'opencode grok'; do
   out=$(SNO_REACH_STATE_ROOT="$TMP/reach" PATH="$GF:/usr/bin:/bin" "$PREFLIGHT" --from "$sender" --to "$receiver" --cwd "$REPO" --quota-cmd "$FAKE" || true)
   check "preflight routes $sender to $receiver" "OK receiver-command|reach spawn $receiver --as preflight.rotate-agent@" "$(grep -m1 receiver-command <<<"$out")|$(cat "$SPAWN_LOG")"
 done
+: >"$SPAWN_LOG"; : >"$QUOTA_LOG"
+SNO_REACH_STATE_ROOT="$TMP/reach" PATH="$GF:/usr/bin:/bin" "$PREFLIGHT" --from grok --to opencode --model free-model --provider opencode --cwd "$REPO" --quota-cmd "$FAKE" >/dev/null 2>&1 || true
+check "preflight reads and starts OpenCode as provider/model" '--agent opencode --json --model opencode/free-model|--window --model opencode/free-model' \
+  "$(tail -n1 "$QUOTA_LOG")|$(grep -o -e '--window.*' "$SPAWN_LOG")"
 cat >"$GF/unreadable-quota" <<'SH'
 #!/usr/bin/env bash
 case "$2:$QUOTA_TEST_SIDE" in

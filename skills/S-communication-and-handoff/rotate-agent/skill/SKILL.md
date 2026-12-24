@@ -147,8 +147,8 @@ to hand off. `restored=no` means all next-agent candidates use resume from disk.
 For a next-agent candidate, map `claude-code` to launch kind `claude` and `agy` to
 `gemini` (Antigravity CLI). The other launch kinds match their ids. Pass `--model M` and the raw
 `--provider P` to `sno reach spawn`, always with `--window`. Launch Grok with
-`sno reach spawn grok` and OpenCode with `sno reach spawn opencode`;
-OpenCode's vendor is the provider in the selected model id.
+`sno reach spawn grok` and OpenCode with `sno reach spawn opencode --model P/M` (one
+argument, no `--provider`); OpenCode's vendor is the provider in the selected model id.
 
 When A can answer, send the order:
 

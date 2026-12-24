@@ -32,6 +32,8 @@ while (( $# )); do
 done
 [[ "$TO" =~ ^(claude-code|codex|agy|grok|hermes|opencode)$ && "$WORK" =~ ^[a-z0-9][a-z0-9-]*$ && -n "$CWD" && -n "$CHECKPOINT" ]] || usage
 [[ "$TO" != hermes || ( -n "$MODEL" && -n "$PROVIDER" ) ]] || usage
+# OpenCode names a model provider/model; the handoff pick lists the two parts separately.
+[[ "$TO" != opencode || -z "$MODEL" || -z "$PROVIDER" ]] || { MODEL="$PROVIDER/${MODEL#"$PROVIDER/"}"; PROVIDER=""; }
 # Like realpath -m: resolve the parts that exist, require nothing to exist. GNU first; python3 on macOS.
 resolve_path() {
   realpath -m -- "$1" 2>/dev/null ||

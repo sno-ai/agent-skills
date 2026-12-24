@@ -397,6 +397,10 @@ Then report the result with the same card path:
   printf '%s\n' '<result and evidence>' | sno reach reply --as ${addr} --card "<exact card path>" --state completed
 Use --state failed if the work failed. A question asking for information takes
 reply without --state. Do not dismiss an actionable question or decision.
+When the journey is finished, send the PL one new card for the close audit, with these headers
+(Reach has no "result" card: the PL could neither answer it nor put it away):
+  Subject: [STATUS] close-audit requested: ${journey}
+  X-Type: status
 For later supervision, arm a heartbeat that rings your own seat, then end the turn. It runs
 until stopped, so start it as a background command of its own (on Codex without "&", which kills it):
   sno heartbeat --interval 10m --label pl-${callsign} -- sno reach ring ${addr}

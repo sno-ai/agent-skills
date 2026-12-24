@@ -54,6 +54,12 @@ for runtime in opencode grok codex; do
         fail=1
     fi
 done
+if grep -Fq 'Subject: [STATUS] close-audit requested: j-codex' "$root/logs with spaces/codex.log.dispatch"; then
+    printf 'ok - the dispatch names the form of the closing card\n'
+else
+    printf 'not ok - the dispatch does not name the form of the closing card\n'
+    fail=1
+fi
 if grep -Fxq "projects={\"$root/repo\"={trust_level=\"trusted\"}}" "$root/logs with spaces/codex.log.prompt.args"; then
     printf 'ok - codex starts with the checkout trusted, so no question holds the seat\n'
 else

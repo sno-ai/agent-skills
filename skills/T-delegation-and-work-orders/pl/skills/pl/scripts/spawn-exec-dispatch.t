@@ -33,10 +33,11 @@ cat >"$root/bin/opencode" <<'EOF'
 printf '%s\n' "${@: -1}" >"$CAPTURE_PROMPT"
 EOF
 cp -- "$root/bin/opencode" "$root/bin/grok"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" >"$CAPTURE_PROMPT.args"\nprintf "%%s\\n" "$@" >"$CAPTURE_PROMPT"\n' >"$root/bin/codex"
 chmod +x "$root/bin/"*
 
 fail=0
-for runtime in opencode grok; do
+for runtime in opencode grok codex; do
     log="$root/logs with spaces/$runtime.log"
     rc=0
     env HOME="$root/home" PATH="$root/bin:$PATH" PL_REGISTRY="$root/registry.tsv" \
@@ -53,4 +54,10 @@ for runtime in opencode grok; do
         fail=1
     fi
 done
+if grep -Fxq "projects={\"$root/repo\"={trust_level=\"trusted\"}}" "$root/logs with spaces/codex.log.prompt.args"; then
+    printf 'ok - codex starts with the checkout trusted, so no question holds the seat\n'
+else
+    printf 'not ok - codex starts without trust for the checkout\n'
+    fail=1
+fi
 exit "$fail"

@@ -572,7 +572,9 @@ EOF
   printf 'systemd-run --user --scope --quiet --unit=%q env SNO_EXEC_SPAWN_ID=%q \\\n' \
     "$runtime_unit" "$mission_spawn_id"
   case "$runtime" in
-    codex)  printf '  codex --dangerously-bypass-approvals-and-sandbox %s \\\n' "$resume_line" ;;
+    codex)    # trusting the checkout skips the trust question that would hold the seat
+      printf '  codex --dangerously-bypass-approvals-and-sandbox -c %q %s \\\n' \
+        "projects={$(jq -cn --arg dir "$repo" '$dir')={trust_level=\"trusted\"}}" "$resume_line" ;;
     claude) printf '  claude --dangerously-skip-permissions %s \\\n' "$resume_line" ;;
     hermes) printf '  hermes chat --yolo --query \\\n' ;;
     openclaw) printf '  openclaw tui --message \\\n' ;;

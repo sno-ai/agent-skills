@@ -266,7 +266,7 @@ if [[ "$REVIEW_KIND" == "code" && ${#TEST_FILES[@]} -gt 0 && ${#PROD_FILES[@]} -
     N=${#FILES[@]}
     printf '%s\n' "[run-adversarial-review] mixed batch: ${#DEFERRED_TEST_FILES[@]} test file(s) moved OUT of this code review." >&2
     printf '%s\n' "  A test file needs one purpose-only pass, not up to three production rounds. Run:" >&2
-    printf '%s\n' "    REVIEW_KIND=test bash $0 ${DEFERRED_TEST_FILES[*]}" >&2
+    printf '%s\n' "    REVIEW_KIND=test bash$(printf ' %q' "$0" "${DEFERRED_TEST_FILES[@]}")" >&2
     printf '%s\n' "  Recorded as deferred in the ledger." >&2
 fi
 

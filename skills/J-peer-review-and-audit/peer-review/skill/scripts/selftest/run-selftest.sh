@@ -1332,6 +1332,16 @@ case_mixed_batch_defers() { # production reviewed, test material moved out
 }
 check "a mixed batch reviews the production file and defers the test file" case_mixed_batch_defers
 
+case_deferred_command() { # the printed command must run as it stands
+    local dir="$ROOT/my project/tests" err="$ROOT/deferred.err" line
+    mkdir -p "$dir"; printf 'it("x", () => {});\n' > "$dir/a.test.ts"
+    REVIEW_ERR="$err" run_review "$OTHER" "$dir/a.test.ts" || return 1
+    line=$(grep -F 'REVIEW_KIND=test bash' "$err") || return 1
+    ledger="$ROOT/ledger-deferred.jsonl"; : > "$ledger"
+    STATS_FILE="$ledger" bash -c "$line" >/dev/null 2>&1 && has '"kind":"test"'
+}
+check "the printed command for deferred test files runs with spaces in the path" case_deferred_command
+
 case_test_prompt_scope() { # the prompt must forbid the production questions
     local p="$HERE/../../assets/adversarial-test-review.prompt.md"
     [[ -r "$p" ]] || return 1

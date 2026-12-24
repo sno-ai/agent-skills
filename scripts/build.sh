@@ -26,7 +26,7 @@ sync() {
   [[ -f "$marketplace" ]] || die "$marketplace is missing"
   # The full plugin lists every skill folder, so a nested skill cannot go missing from it. A unit that ships one
   # copy per agent (overlay/<agent>/) is listed with Claude's copy here and Codex's copy in the Codex manifest.
-  skill_dirs="$(cd "$tree" && find skills -name SKILL.md -printf './%h\n' | LC_ALL=C sort)"
+  skill_dirs="$(cd "$tree" && find ./skills -name SKILL.md | sed 's|/SKILL\.md$||' | LC_ALL=C sort)"
   claude_dirs="$(awk '!/\/overlay\// || /\/overlay\/claude$/' <<<"$skill_dirs")"
   jq --arg dirs "$claude_dirs" '(.plugins[] | select(.name == "sno-agent-skills")).skills = ($dirs | split("\n"))' \
     "$marketplace" >"$marketplace.tmp"

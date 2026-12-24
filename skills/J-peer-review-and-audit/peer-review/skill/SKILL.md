@@ -120,7 +120,7 @@ Review mode from user intent:
 Read every target file first. Then gather related context until you can answer: "If I were implementing this, what would confuse or trip me up?" The active agent uses this context to enrich authoritative findings, not to relitigate them.
 
 - **Code:** files importing/imported by the target; the interfaces/types it implements or consumes; related tests; config it reads (env vars, YAML, references to the project's secrets store); AGENTS.md/CLAUDE.md/README conventions in the same app directory.
-- **The change itself:** for a review of a change, write `git diff <base> -- <files>` to a `.patch` file and pass it as an extra target. The reviewer is asked what the change added and what it caused; whole files alone cannot show either.
+- **The change itself:** for a review of a change, write `git diff <base> -- <files>` to a `.patch` file and pass it as an extra target. The reviewer is asked what the change added and what it caused; whole files alone cannot show either. Say in one line what the change is for in `CHARTER="adds a --csv option to report.py"`, from the request, the commit message or the change itself: without it the reviewer may call the feature itself unrequested.
 - **Plans/specs:** sibling documents of the same change (a design, its spec and its task list are one unit), and the base spec when the document only describes a change to it; the actual source the plan references (verify paths, function names, line numbers are current); prior related plans and decisions; the current state of code the plan proposes to modify.
 
 **Probe ground truth (plans/specs) — required, not optional.** Before running the script, verify the plan's load-bearing empirical claims against reality — run the counts, check the files exist, dump the schemas, excerpt the referenced docs — and write the raw command output to a `PROBE-RESULTS-<topic>.md` file. Pass it as an additional target: the plan prompt treats probe files as authoritative reality and the plan's text as claims, which is what lets it mark premises CONTRADICTED instead of merely unverified.
@@ -226,8 +226,8 @@ the reviews, failures, confirmed and wrong findings of the last 90 days. A findi
 
 ```bash
 # <skill-dir> is the directory that holds this SKILL.md.
-REVIEW_CALLER=claude-code bash <skill-dir>/scripts/run-adversarial-review.sh \
-  apps/foo/src/a.ts apps/foo/src/b.ts
+REVIEW_CALLER=claude-code CHARTER="<what the change is for>" bash <skill-dir>/scripts/run-adversarial-review.sh \
+  apps/foo/src/a.ts apps/foo/src/b.ts change.patch
 
 # Focused review:
 FOCUS="concurrency" REVIEW_CALLER=claude-code \
@@ -254,7 +254,8 @@ how easy they look. Every fixed line must trace to a Critical/High finding.
 
 **"Cut" is applied first, by deleting.** By default (a project may choose otherwise) it is the one tier the active agent acts on without
 asking, because removing unrequested behaviour cannot widen scope; if a Cut item is something the
-owner explicitly asked for, keep it and say so. **Then the "Must fix" tier is fixed.** Walk it most-severe-first. Every "Also found" item is
+owner explicitly asked for, keep it and say so. The feature the change exists to add is never cut: it is the
+owner's own work, so keep it, and pass the reviewer's doubt on to them. **Then the "Must fix" tier is fixed.** Walk it most-severe-first. Every "Also found" item is
 recorded with `review-findings.sh` and listed to the user under its own heading; if one of them
 looks worth building, say so as a proposal and stop — do not dispatch it, do not fold it into the
 fix. A fix that would add new behaviour to close a "Must fix" item is a sign the item was
@@ -294,7 +295,7 @@ IF "Cut" and "Must fix" tiers are both empty:
      `undecided` — it never blocks, never triggers a fix or a re-review here.
      Rule on it with `review-findings.sh set`, or put it to the owner as a proposal.
 ELSE IF round < cap:
-  -> Delete every "Cut" item, then fix the "Must fix" tier (Critical/High first), then re-review (focused on what changed)
+  -> Delete every "Cut" item (never the feature itself), then fix the "Must fix" tier (Critical/High first), then re-review (focused on what changed)
 ELSE (cap reached, "Must fix" still open):
   -> End the review loop, not the task. Record "Also found" as debt.
      Fix the verified "Must fix" defects through direct diagnosis and affected checks

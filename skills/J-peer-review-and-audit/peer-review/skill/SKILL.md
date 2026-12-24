@@ -1,6 +1,6 @@
 ---
 name: peer-review
-description: "Adversarial review and fix loop for code, specs, plans, and migration manifests."
+description: "Adversarial review and fix loop for code, specs, plans, and migration manifests, by a model from another vendor. Use to review work that exists, and whenever the user wants someone else, another model or a second opinion to check it."
 requires:
   programs:
     - {name: subscription-quota-check, min_version: "1.0"}

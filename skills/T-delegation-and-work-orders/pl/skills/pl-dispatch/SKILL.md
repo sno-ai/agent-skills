@@ -394,6 +394,8 @@ after a spawn are the launch window, and they belong to you, not to an alarm:
   replacement; the callsign is kept).
 - **Keep the tick at 3 minutes through the window.** The launch heartbeat and the persistent
   log watch stay armed throughout; the cruise interval starts only once launch is confirmed.
+  Then stop the launch heartbeat (`sno heartbeat --stop pl-<name>`) and arm the cruise one: while the
+  old one runs, `pl-watch`'s command reports "already armed" and leaves it at 3 minutes.
   A long tick at minute 0 turns the window straight back into blind waiting.
 
 Every dispatch still demands the on-station ACK card (the order rides in the dispatch text,

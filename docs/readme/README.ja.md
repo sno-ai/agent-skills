@@ -4,13 +4,7 @@ Sno Agent Skills を使うと、Claude Code、Codex、Antigravity、Grok Build�
 
 **Read in other languages:** [English](../../README.md) · [中文](README.zh-CN.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · **日本語** · [繁體中文](README.zh-TW.md)
 
-Sno Station をインストールせずに、使いたいスキルを選べます。
-
-```bash
-npx skills add sno-ai/agent-skills
-```
-
-質問なしで全部まとめて入れるには：
+Sno Station なしで、スキルをまとめてインストールできます。質問は一切出ません：
 
 ```bash
 npx -y skills add sno-ai/agent-skills -y
@@ -20,6 +14,12 @@ npx -y skills add sno-ai/agent-skills -y
 
 ```bash
 npx -y skills add sno-ai/agent-skills --skill <name> -y
+```
+
+一覧から自分で選びたい場合は、こちらを実行してください。ターミナルでいくつか質問されます：
+
+```bash
+npx skills add sno-ai/agent-skills
 ```
 
 プロジェクトのフォルダーで実行してください。`-g` を付けると、すべてのプロジェクトで使えるようになります。`cos` と `pl` がすべて揃うのは、Sno Station と一緒に入れた場合だけです。

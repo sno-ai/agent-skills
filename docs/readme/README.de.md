@@ -4,13 +4,7 @@ Mit Sno Agent Skills können Claude Code, Codex, Antigravity, Grok Build, OpenCo
 
 **Read in other languages:** [English](../../README.md) · [中文](README.zh-CN.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
 
-Wähle Skills aus, ohne Sno Station zu installieren.
-
-```bash
-npx skills add sno-ai/agent-skills
-```
-
-Alle auf einmal, ohne Rückfragen:
+Installiere alle Skills ohne Sno Station, ganz ohne Rückfragen:
 
 ```bash
 npx -y skills add sno-ai/agent-skills -y
@@ -20,6 +14,12 @@ Für einen einzelnen Skill ersetze `<name>` durch den Namen, etwa `less-is-more`
 
 ```bash
 npx -y skills add sno-ai/agent-skills --skill <name> -y
+```
+
+Möchtest du lieber aus einer Liste auswählen, nimm diesen Befehl. Er stellt dir im Terminal ein paar Fragen:
+
+```bash
+npx skills add sno-ai/agent-skills
 ```
 
 Führ die Befehle in deinem Projektordner aus, oder häng `-g` an, um für alle Projekte zu installieren. `cos` und `pl` sind nur mit Sno Station vollständig.

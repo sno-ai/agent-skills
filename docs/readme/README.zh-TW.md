@@ -4,13 +4,7 @@
 
 **Read in other languages:** [English](../../README.md) · [中文](README.zh-CN.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **繁體中文**
 
-不用安裝 Sno Station，直接挑你要的技能。
-
-```bash
-npx skills add sno-ai/agent-skills
-```
-
-想一次全部裝好、中間不用回答任何問題：
+不用安裝 Sno Station，一條指令裝好技能，中間不問任何問題：
 
 ```bash
 npx -y skills add sno-ai/agent-skills -y
@@ -20,6 +14,12 @@ npx -y skills add sno-ai/agent-skills -y
 
 ```bash
 npx -y skills add sno-ai/agent-skills --skill <name> -y
+```
+
+想從清單裡自己挑，就執行這條，它會在終端機裡問幾個問題：
+
+```bash
+npx skills add sno-ai/agent-skills
 ```
 
 請在你的專案資料夾裡執行；加上 `-g` 就會裝給所有專案使用。`cos` 和 `pl` 要連同 Sno Station 一起裝才完整。

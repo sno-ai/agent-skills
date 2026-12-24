@@ -4,13 +4,7 @@
 
 **Read in other languages:** [English](../../README.md) · [中文](README.zh-CN.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · **Русский** · [한국어](README.ko.md) · [日本語](README.ja.md) · [繁體中文](README.zh-TW.md)
 
-Выберите нужные навыки без установки Sno Station.
-
-```bash
-npx skills add sno-ai/agent-skills
-```
-
-Чтобы установить все навыки без вопросов:
+Установите все навыки без Sno Station и без единого вопроса:
 
 ```bash
 npx -y skills add sno-ai/agent-skills -y
@@ -20,6 +14,12 @@ npx -y skills add sno-ai/agent-skills -y
 
 ```bash
 npx -y skills add sno-ai/agent-skills --skill <name> -y
+```
+
+Чтобы выбрать навыки из списка, запустите эту команду. Она задаст несколько вопросов в терминале:
+
+```bash
+npx skills add sno-ai/agent-skills
 ```
 
 Запускайте команды в папке проекта или добавьте `-g`, чтобы установить навыки для всех проектов. `cos` и `pl` полностью ставятся только вместе с Sno Station.

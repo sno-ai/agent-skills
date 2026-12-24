@@ -125,6 +125,9 @@ Do not restate the language standards in the handoff. The selected Codex skills 
    <scratch>/codex-<slug>.done -- tail -c 300 <scratch>/codex-<slug>.err.log`, then attach the
    reader line the arm output prints. Each tick shows the newest reasoning summary, which is the
    only liveness signal a codex run gives (a healthy run can be silent on stdout for minutes).
+   If the `sno` command is missing, Sno Station is not installed: skip this step, wait for the
+   background call from step 3 to end, and go on with step 5. The run itself does not need `sno`. To get
+   the periodic check, the person can install it: https://github.com/sno-ai/agent-skills#all-skills-with-sno-station
 5. When the marker lands: exit status `0` and a non-empty `.last.md` is the report — relay it.
    Any other status, or an empty `.last.md`, is a failed run: read `.err.log`, say what it says,
    and decide with the user whether to rerun. Never report success without the marker.

@@ -652,7 +652,8 @@ thread. Any in-window ruling is written back to the same thread immediately.
     :
   else
     RC=$?
-    if [[ "$RC" -ne 64 || "$ROW" != 'lane-resolve: no active row '* ]]; then
+    # A machine that never ran a PL has no registry yet; lane-open creates it.
+    if [[ "$ROW" != 'lane-resolve: no active row '* && "$ROW" != 'lane-resolve: no registry '* ]]; then
       printf '%s\n' "$ROW" >&2; exit "$RC"
     fi
     bash "${PL_SKILL_DIR}/scripts/lane-open.sh" --repo "$PWD" \

@@ -75,5 +75,12 @@ check 'the new registry holds the header and exactly one row' test "$(wc -l <"$P
 check 'the new registry header names the reach_address column' test "$(head -n 1 "$PL_REGISTRY")" = \
   $'home_repo\tlane\treach_address\theartbeat_name\truntime\towning_cos\tstate\tnote'
 
+# The boot block in SKILL.md, as written, on a machine where no PL ever ran.
+awk '/# Resolve one row;/ {on = 1} /sno reach inbox --as/ {on = 0} on' "$script_dir/../SKILL.md" >"$root/boot.sh"
+mkdir -p "$root/first-pl"
+booted="$(cd "$root/first-pl" && PL_REGISTRY="$root/none/registry.tsv" PL_SKILL_DIR="$script_dir/.." \
+  bash -c 'source "$1" >/dev/null; printf "%s" "$PL_ADDR"' _ "$root/boot.sh" 2>/dev/null)" || true
+check 'the boot block opens the first lane of a new machine' test "$booted" = "pl.first-pl@$host"
+
 printf '1..%d\n' "$tests"
 [[ "$failures" -eq 0 ]] || { printf '%d failure(s)\n' "$failures" >&2; exit 1; }

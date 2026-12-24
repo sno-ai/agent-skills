@@ -21,10 +21,7 @@ import { observe } from './observe.ts';
 export interface Reflection { failed: boolean; report: string[] }
 
 export function reflect(store: string, config: Config, runId: string, backend: Backend, log: string[], now: Date): Reflection {
-  // Only tonight's sessions (and their earlier versions, which the labeler reads) keep their text.
-  const tonight = eligibleTraces(existingTraces(store, () => false), now.getTime());
-  const tonightSessions = new Set(Object.values(tonight.halves).flat().map(trace => `${trace.user_id}/${trace.agent_id}/${trace.session_id}`));
-  const traces = existingTraces(store, trace => tonightSessions.has(`${trace.user_id}/${trace.agent_id}/${trace.session_id}`));
+  const traces = existingTraces(store);
   const pool = eligibleTraces(traces, now.getTime());
   const labels = readLabels(store);
   const eligible = Object.values(pool.halves).flat();

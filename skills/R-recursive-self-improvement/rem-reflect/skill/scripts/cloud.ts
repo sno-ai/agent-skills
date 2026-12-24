@@ -111,7 +111,8 @@ export function buildCloudBatch(store: string, config: Config, runId: string, re
       const label = labels.get(traceKey(trace));
       if (!label || label.decision !== 'keep') throw new Error(`cloud batch: missing keep decision for ${trace.trace_id}`);
       const chunks = chunkRendering(trace.trace_id, renderTrace(trace, loadRenderBudgets()));
-      const calls = readCalls(trace);
+      // Copied, because an excerpt cut from a tool result keeps the whole result in memory.
+      const calls = structuredClone(readCalls(trace));
       // Code's verdicts travel beside the calls; a session whose verdicts cannot be computed still uploads, with none.
       let verdicts: Verdict[] = [];
       try { verdicts = externalVerdicts(calls); }

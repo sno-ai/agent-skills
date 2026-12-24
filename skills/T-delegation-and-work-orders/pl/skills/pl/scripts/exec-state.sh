@@ -105,7 +105,7 @@ discover_session_file() { # runtime checkout since-epoch
     case "$runtime" in
         claude)
             # The runtime encodes the working directory in the path, so this is exact.
-            slug="$(printf '%s' "$checkout" | tr '/.' '--')"
+            slug="$(printf '%s' "$checkout" | LC_ALL=C.UTF-8 sed 's/[^A-Za-z0-9]/-/g')"
             dir="$HOME/.claude/projects/$slug"
             [[ -d "$dir" ]] || return 1
             find "$dir" -maxdepth 1 -name '*.jsonl' -exec "${STAT_MTIME[@]}" {} + 2>/dev/null |
@@ -400,8 +400,10 @@ case "$runtime" in
             # non-terminal assistant fragment and a different, non-empty reason at termination.
             if boundary_stream="$(jq -r '
                 if (.type == "user" and (.isSidechain != true) and
-                    ((.message.content | type) == "array") and
-                    any(.message.content[]?; .type != "tool_result")) then
+                    (if (.message.content | type) == "string" then
+                         (.isMeta != true) and
+                         (.message.content | test("^<(local-command|command-name|bash-)") | not)
+                     else any(.message.content[]?; .type != "tool_result") end)) then
                     "open"
                 elif (.type == "assistant" and (.isSidechain != true) and
                       ((.message.stop_reason // "") != "") and

@@ -849,6 +849,20 @@ case_backfill_bad_since() {
 }
 check "backfill rejects invalid --since values and accepts a date or no --since" case_backfill_bad_since
 
+case_backfill_recovers() { # the lines Codex writes for one review
+    local dir="$ROOT/backfill-real" day="$ROOT/backfill-real/2026/12/20"
+    mkdir -p "$day"
+    printf '%s\n' \
+        '{"timestamp":"2026-12-20T10:00:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context/>"}]}}' \
+        '{"timestamp":"2026-12-20T10:00:01Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"[sno-oneshot] You are performing an adversarial software review."}]}}' \
+        '{"timestamp":"2026-12-20T10:01:00Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Verdict: needs-attention\n\n- [high] [fix-now] lost row (a.py:1-2, confidence 0.90)"}]}}' \
+        > "$day/rollout-2026-12-20T10-00-00-01a2a683-92fd-7701-a132-6c85ecd5ad47.jsonl"
+    CODEX_SESSIONS_DIR="$dir" REVIEW_ARCHIVE_DIR="$dir/archive" FINDINGS_FILE="$dir/findings.jsonl" \
+        bash "$HERE/../review-backfill.sh" --since 2026-12-01 >/dev/null 2>&1 || return 1
+    grep -q '"title": "lost row"' "$dir/findings.jsonl" && grep -q 'needs-attention' "$dir/archive/2026-12-20/backfill-6c85ecd5ad47.md"
+}
+check "backfill recovers a review from a Codex session" case_backfill_recovers
+
 case_help() {
     local script="$1" synopsis="$2" flag out failed=0 err="$ROOT/help.err"
     for flag in -h --help; do

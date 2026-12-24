@@ -215,4 +215,11 @@ grep -Eq '^\| 2 \| pass \| see: observed \| 0 \| \.\./pass/second\.txt \|' "$roo
 [[ "$(PATH="$root/bsd:$PATH" run check "$root/bsdpath/work.md")" == 0 ]] || fail 'check with a BSD realpath'
 ok 'a BSD realpath records the same relative evidence path'
 
+charter parallel
+printf '# Work\n\n## Success checks\n1. a\n2. b\n3. c\n4. d\n5. e\n6. f\n' >"$root/parallel/work.md"
+for n in 1 2 3 4 5 6; do "$command_path" run "$root/parallel/work.md" "$n" -- true >/dev/null 2>&1 & done
+wait
+[[ "$(run check "$root/parallel/work.md")" == 0 ]] || fail "proofs run side by side lost rows: $(tail -n 1 "$root/out")"
+ok 'proofs run side by side all keep their rows'
+
 printf '1..%s\n' "$count"

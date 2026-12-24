@@ -30,6 +30,10 @@ usage() {
 
 append_row() {
     local charter="$1" row="$2" tmp
+    # Proofs may run side by side; the charter is replaced whole, so one writer at a time. The lock
+    # is on the folder: it leaves no file behind and ends with this process.
+    exec 9<"$(dirname -- "$charter")"
+    flock 9 2>/dev/null || python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' 2>/dev/null || true
     tmp="$(mktemp "${charter}.XXXXXX")"
     chmod "$(file_mode "$charter")" "$tmp"
     PROOF_ROW="$row" awk '

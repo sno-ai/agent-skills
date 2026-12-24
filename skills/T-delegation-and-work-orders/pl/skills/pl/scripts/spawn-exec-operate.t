@@ -104,6 +104,9 @@ trap 'exit 0' HUP INT TERM
 while IFS= read -r _; do :; done
 RUNTIME
 chmod 700 "$root/bin/codex"
+# sno finds Sno Station through HOME; the fixture home has none, and `sno reach` there does nothing.
+printf '#!/usr/bin/env bash\nHOME=%q exec %q "$@"\n' "$HOME" "$(command -v sno)" >"$root/bin/sno"
+chmod 700 "$root/bin/sno"
 registry="$root/registry.tsv"
 HOME="$home" SNO_REACH_ROOT="$root/reach" SNO_PL_REGISTRY="$registry" \
     "$cos_claim" open repo beta >"$root/lane-open.out"

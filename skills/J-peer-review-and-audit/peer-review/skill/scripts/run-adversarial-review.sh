@@ -228,6 +228,9 @@ is_test_file() { # $1 = path -> 0 when it is test material
     return 1
 }
 
+# The same relative path in two projects is two files; the caps key on this path.
+abs_path() { printf '%s/%s' "$(cd -- "$(dirname -- "$1")" && pwd)" "$(basename -- "$1")"; }
+
 TEST_FILES=() PROD_FILES=()
 for f in "${FILES[@]}"; do
     if is_test_file "$f"; then TEST_FILES+=("$f"); else PROD_FILES+=("$f"); fi
@@ -372,9 +375,11 @@ case "$REVIEW_KIND" in
     test) _default_cap=1 ;;   # one pass, never a round loop
     *)    _default_cap=5 ;;   # plan/spec/doc: five judgment passes per window
 esac
+ABS_FILES=()
+for f in "${FILES[@]}"; do ABS_FILES+=("$(abs_path "$f")"); done
 REVIEW_CAP="${REVIEW_CAP:-$_default_cap}"
 require_uint REVIEW_CAP "$REVIEW_CAP"
-SCOPE_KEY="$(printf '%s\n' "${FILES[@]}" | LC_ALL=C sort | sha1sum | cut -c1-12)"
+SCOPE_KEY="$(printf '%s\n' "${ABS_FILES[@]}" | LC_ALL=C sort | sha1sum | cut -c1-12)"
 SCOPE_ID="${REVIEW_JOURNEY}:${SCOPE_KEY}"
 
 REVIEW_CAP_WINDOW_HOURS="${REVIEW_CAP_WINDOW_HOURS:-24}"
@@ -538,7 +543,7 @@ if [[ "$REVIEW_KIND" == "plan" || "$REVIEW_KIND" == "spec" || "$REVIEW_KIND" == 
     fi
 
     already=()
-    for f in "${FILES[@]}"; do
+    for f in "${ABS_FILES[@]}"; do
         seen=$(printf '%s\n' "$plan_kinds" | grep -cF "$(json_str "$f")" || true)
         (( seen >= REVIEW_CAP )) && already+=("$f")
     done
@@ -559,7 +564,7 @@ fi
 # works and re-reviewing a source file after a fix is the intended loop.
 if [[ "$REVIEW_KIND" == "test" && -z "${REVIEW_CAP_OVERRIDE:-}" ]]; then
     already=()
-    for f in "${FILES[@]}"; do
+    for f in "${ABS_FILES[@]}"; do
         seen=$( { grep -F "\"kind\":\"test\"" "$STATS_FILE" 2>/dev/null || true; } \
             | grep -F '"outcome":"success"' | grep -F "$(json_str "$f")" | within_cap_window \
             | grep -c . || true )
@@ -614,9 +619,9 @@ record_stats() { # $1=outcome $2=report-file(optional)
     # not with a review), watchdog (stalled or hit the
     # hard timeout and was killed), exit:<n> (codex itself failed), interrupted
     # (this wrapper was signalled). Empty on success.
-    ledger_write "$(printf '{"ts":%s,"event":"end","run":%s,"scope":%s,"journey":%s,"kind":%s,"round":%d,"cap":%d,"files":%d,"targets":%s,"lines":%s,"probe":%s,"duration_s":%d,"waves":%s,"report":%s,"outcome":%s,"failure":%s,"verdict":%s,"fix_now":%s,"debt":%s,"out_of_context":%s,"high":%s,"medium":%s,"override":%s,"caller":%s,"reviewer":%s,"reviewer_vendor":%s,"reviewer_model":%s,"route_failures":%s}' \
+    ledger_write "$(printf '{"ts":%s,"event":"end","run":%s,"scope":%s,"journey":%s,"kind":%s,"round":%d,"cap":%d,"files":%d,"targets":%s,"paths":%s,"lines":%s,"probe":%s,"duration_s":%d,"waves":%s,"report":%s,"outcome":%s,"failure":%s,"verdict":%s,"fix_now":%s,"debt":%s,"out_of_context":%s,"high":%s,"medium":%s,"override":%s,"caller":%s,"reviewer":%s,"reviewer_vendor":%s,"reviewer_model":%s,"route_failures":%s}' \
         "$(json_str "$(date -Iseconds)")" "$(json_str "$RUN_ID")" "$(json_str "$SCOPE_ID")" "$(json_str "$REVIEW_JOURNEY")" \
-        "$(json_str "$REVIEW_KIND")" "$ROUND_N" "$REVIEW_CAP" "$N" "$(json_arr "${FILES[@]}")" \
+        "$(json_str "$REVIEW_KIND")" "$ROUND_N" "$REVIEW_CAP" "$N" "$(json_arr "${FILES[@]}")" "$(json_arr "${ABS_FILES[@]}")" \
         "${TOTAL_LINES:-0}" "$PROBE_PRESENT" "$dur" "${NUM_WAVES:-1}" "$(json_str "$report")" "$(json_str "$outcome")" \
         "$(json_str "${LAST_FAILURE_KIND:-}")" "$(json_str "${verdict:-unknown}")" \
         "${nFix:-null}" "${nDebt:-null}" "${nCtx:-null}" "${nH:-null}" "${nM:-null}" \

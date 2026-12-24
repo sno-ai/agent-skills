@@ -653,6 +653,19 @@ case_failed_not_a_round() { # a reviewer that never answered used up no review
 }
 check "failed runs do not use up the review cap" case_failed_not_a_round
 
+case_two_projects() { # one relative path, two projects: each has its own cap
+    ledger="$ROOT/ledger-projects.jsonl"; : > "$ledger"
+    local p kind
+    for p in one two; do
+        mkdir -p "$ROOT/$p"; printf 'x = 1\n' | tee "$ROOT/$p/app.py" "$ROOT/$p/test_app.py" > "$ROOT/$p/PLAN.md"
+        ( cd "$ROOT/$p" && STUB_MODE=ok KEEP=1 REVIEW_CAP=1 run_review app.py &&
+            STUB_MODE=ok KEEP=1 REVIEW_CAP=1 REVIEW_KIND=plan run_review PLAN.md &&
+            STUB_MODE=ok KEEP=1 run_review test_app.py ) || return 1
+    done
+    ! ( cd "$ROOT/two" && STUB_MODE=ok KEEP=1 run_review ./test_app.py )
+}
+check "the same relative path in two projects does not share a cap" case_two_projects
+
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {
     ledger="$ROOT/ledger-cap.jsonl"; : > "$ledger"

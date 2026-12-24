@@ -8,7 +8,7 @@
 #         agent's own model (claude judges claude conversations, codex codex ones, cursor-agent cursor ones,
 #         agy or else gemini Gemini ones).
 # Exit 0 printed, 1 when run could read neither record, 2 bad usage. Needs bash 4+ and jq, with GNU or BSD (macOS) date and find;
-# self also needs the claude, codex, cursor-agent and/or agy or gemini command line.
+# self also needs timeout and the claude, codex, cursor-agent and/or agy or gemini command line.
 set -Eeuo pipefail
 
 usage() {

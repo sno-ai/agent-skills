@@ -1,6 +1,6 @@
 ---
 name: ts-coder
-description: "Implement and refactor production TypeScript/TSX, strict types, APIs, and migrations."
+description: "Use before writing, fixing or refactoring any TypeScript (.ts, .tsx), small fixes and new files included: React, strict types, APIs and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

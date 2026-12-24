@@ -1,6 +1,6 @@
 ---
 name: python-coder
-description: "Implement and refactor production Python, FastAPI, Pydantic, async, and migrations."
+description: "Use before writing, fixing or refactoring any Python (.py), small fixes and new files included: FastAPI, Pydantic, async and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

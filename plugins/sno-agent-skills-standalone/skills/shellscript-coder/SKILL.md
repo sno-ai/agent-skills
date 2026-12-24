@@ -1,6 +1,6 @@
 ---
 name: shellscript-coder
-description: "Implement and refactor production shell scripts, command-line tools, automation, process wrappers, and Git or infrastructure helpers with reliable failures, useful logs, and machine-readable output."
+description: "Use before writing, fixing or refactoring any shell script (.sh), small fixes and new files included: command-line tools, process wrappers, and Git or infrastructure helpers. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

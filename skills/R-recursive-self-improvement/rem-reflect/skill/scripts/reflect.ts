@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { AllowanceUsedUp, applyCloudHistoryLinks, applyCloudResponse, buildCloudBatch, nextUpload, removeLocallyWrittenSessions, sendCloudBatch, slimAnsweredRequest } from './cloud.ts';
 import type { CloudResponse } from './cloud.ts';
-import { isObject, reflectionFiles, SettingsUnavailable, stationCell, readStationSettings } from './config.ts';
+import { isObject, limits, reflectionFiles, SettingsUnavailable, stationCell, readStationSettings } from './config.ts';
 import type { Config } from './config.ts';
 import type { Backend } from './backend.ts';
 import { traceKey } from './evidence.ts';
@@ -100,14 +100,18 @@ export function reflect(store: string, config: Config, runId: string, backend: B
   const fallbackLines: string[] = [];
   const responses: CloudResponse[] = [];
   let currentAcknowledged = saved.some(id => id.startsWith(runId));
+  const deadline = Date.now() + limits.cloudWaitMs;
   for (;;) {
     const remaining = retained.filter(trace => !acknowledged.has(`${trace.agent_id}/${trace.session_id}/${trace.version}`));
     let response: CloudResponse;
+    let pending: string | undefined;
     try {
-      const pending = nextUpload(store, acknowledged);
+      pending = nextUpload(store, acknowledged);
       if (!pending && currentAcknowledged) break;
+      const left = deadline - Date.now();
+      if (left <= 0) { log.push(`cloud run ${pending ?? runId} waits for the next night: tonight's time for uploads is used up`); break; }
       const batch = pending ? undefined : buildCloudBatch(store, config, runId, remaining, labels, !historyAcknowledged);
-      response = sendCloudBatch(store, batch, undefined, acknowledged);
+      response = sendCloudBatch(store, batch, left, acknowledged);
     } catch (error) {
       if (error instanceof AllowanceUsedUp) {
         log.push(`cloud run ${runId}: ${error.message}`);
@@ -127,9 +131,7 @@ export function reflect(store: string, config: Config, runId: string, backend: B
         fallbackLines.push(...log.filter(line => line.startsWith('local writer:')));
         break;
       }
-      const pendingRun = readdirSync(staging).sort().find(id =>
-        existsSync(join(staging, id, 'cloud-request.json')) && !existsSync(join(staging, id, 'cloud-response.json')));
-      log.push(`cloud run ${pendingRun ?? runId} send failed: ${String(error)}; local run and report unchanged`);
+      log.push(`cloud run ${pending ?? runId} send failed: ${String(error)}; local run and report unchanged`);
       break;
     }
     currentAcknowledged ||= response.run_id.startsWith(runId);

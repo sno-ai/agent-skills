@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import { saveLocalSettings } from './local-settings.ts';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildCloudBatch, sendCloudBatch } from './cloud.ts';
 import { chunkRendering } from './chunk.ts';
 import { appendLedger } from './ledger.ts';
 import type { Trace, StoredRecord } from './harvest.ts';
 import { renderTrace, loadRenderBudgets } from './render.ts';
+import { limits } from './config.ts';
+import { run } from './rem-reflect.ts';
 import { writeJson } from './store.ts';
-import { fixtureConfig, makeStore, tmp, writeInstalledSkill } from './test-helpers.ts';
+import { FixtureBackend, fixtureConfig, makeStore, tmp, writeInstalledSkill } from './test-helpers.ts';
 import { fileURLToPath } from 'node:url';
 
 function trace(session: string): Trace {
@@ -212,4 +214,31 @@ test('a saved request too large for the cloud goes out as several runs, without 
     { run_id: '20261215-0337-part2', history: false, halves: [['codex', ['c', 'd']]], shown: ['d'], skills: 1 },
   ]);
   assert.ok(sent.every(row => row.bytes <= 25_000_000), JSON.stringify(sent.map(row => row.bytes)));
+});
+
+test('a night stops uploading when its time is used up and leaves the rest for the next one', t => {
+  // 29 saved nights at an hour or more each would have held the run, and every later night, for days.
+  const config = fixtureConfig();
+  const store = makeStore(config);
+  const bin = tmp('sno-bin');
+  writeFileSync(join(bin, 'sno'), [
+    '#!/usr/bin/env node',
+    "const batch = JSON.parse(require('node:fs').readFileSync(0, 'utf8') || '{}');",
+    "if (process.argv[3] === 'judge') setTimeout(() => console.log(JSON.stringify({schema_version:1,run_id:batch.run_id,history_acknowledged:true,history_links:[],halves:[]})), 300);",
+  ].join('\n') + '\n');
+  chmodSync(join(bin, 'sno'), 0o755);
+  const oldPath = process.env.PATH;
+  const oldWait = limits.cloudWaitMs;
+  process.env.PATH = `${bin}:${oldPath ?? ''}`;
+  t.after(() => { limits.cloudWaitMs = oldWait; if (oldPath === undefined) delete process.env.PATH; else process.env.PATH = oldPath; });
+  for (let night = 1; night <= 9; night++) {
+    writeJson(join(store, 'staging', `2026101${night}-0000`, 'cloud-request.json'), { schema_version: 1, run_id: `2026101${night}-0000`, catalogue: [],
+      halves: [{ harness: 'codex', sessions: [{ session_id: `s${night}`, version: 1, chunks: [] }] }], usage_reads: [], usage_shown: [], outcome_summary: {} });
+  }
+  limits.cloudWaitMs = 1500;
+  const result = run(store, new Date('2026-10-20T00:00:00Z'), 'u', new FixtureBackend());
+  assert.equal(result.code, 0, result.lines.join('\n'));
+  const answered = Array.from({ length: 9 }, (_, i) => existsSync(join(store, 'staging', `2026101${i + 1}-0000`, 'cloud-response.json')));
+  assert.ok(answered[0] && !answered[8], answered.join(' '));
+  assert.match(result.lines.join('\n'), /time for uploads is used up|gave no answer/);
 });

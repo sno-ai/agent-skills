@@ -92,6 +92,20 @@ has 'Reviews started: 3, finished: 1, refused: 1, never finished: 1' || fail 'a 
 has 'Findings first seen since 2026-09-27: 4 (ruled on 1: accepted 0, rejected 0, superseded 1; undecided 3)' || fail 'a narrower window changes the ledger counts'
 ok 'a narrower --since gives the hand-computed narrower totals'
 
+# a short window outside UTC: records carry local time with an offset, the ledger holds local days. This zone is
+# far enough west that its day is still yesterday in UTC terms.
+zone="X$((10#$(date -u +%H) + 1))"
+{
+  for minutes in 5 120; do
+    at="$(TZ="$zone" jq -nr --argjson m "$minutes" 'now - $m * 60 | strflocaltime("%Y-%m-%dT%H:%M:%S%z") | .[:-2] + ":" + .[-2:]')"
+    printf '{"ts":"%s","event":"end","run":"z%s","targets":["z.ts"],"verdict":"needs-attention","fix_now":1,"high":1,"medium":0}\n' "$at" "$minutes"
+  done
+} >"$root/zone.jsonl"
+printf '{"id":"z","first_seen":"%s","status":"undecided"}\n' "$(TZ="$zone" date +%F)" >"$root/zone-findings.jsonl"
+status="$(TZ="$zone" run run --since 30m --stats "$root/zone.jsonl" --findings "$root/zone-findings.jsonl")"
+has 'Mutual review found 1 problems' && has ', finished: 1,' && grep -q '^Findings first seen since .*: 1 ' "$root/out" || fail 'outside UTC a 30-minute window counts the review and the finding of the last 30 minutes, not the older review'
+ok 'a short window counts the same reviews in every time zone'
+
 # unreadable sources are named, the rest still prints
 status="$(run run --since 2026-09-20 --stats "$root/none.jsonl" --findings "$root/findings.jsonl")"
 [[ "$status" == 0 ]] && grep -Eq '^not read: .*none.jsonl -> ' "$root/out" && has 'Findings first seen since' || fail 'a missing stats file is named and the ledger part still prints'

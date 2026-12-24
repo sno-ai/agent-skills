@@ -100,17 +100,28 @@ utc_from_epoch() { # <epoch seconds>
 
 if [[ "$SINCE" =~ ^([0-9]+)([mhd])$ ]]; then
   cutoff="$(utc_ago "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}")"
+  # The findings ledger holds local days.
+  if (( GNU_DATE )); then cutoff_day="$(date -d "$cutoff UTC" +%F)"; else cutoff_day="$(date -r "$(utc_epoch "$cutoff")" +%F)"; fi
 else
   [[ "$SINCE" == *[!$' \t']* ]] && cutoff="$(utc_at "$SINCE")" || { printf 'catch-report: cannot read --since %s (use 7d, 12h, 30m or a date)\n' "$SINCE" >&2; exit 2; }
+  cutoff_day="${cutoff%%T*}"
 fi
-cutoff_day="${cutoff%%T*}"
+
+# Review records carry local time with its offset; .utc is the same instant in the form of $cutoff. A torn line
+# (a review killed mid-write) is skipped, not fatal.
+review_records() {
+  jq -cR --arg fmt "$TFMT" '
+    fromjson? // empty
+    | .utc = (.ts // "" | (capture("^(?<t>.{19})(?<s>[+-])(?<h>[0-9]{2}):(?<m>[0-9]{2})$")
+        | (.t + "Z" | fromdate) - ((.s + "1" | tonumber) * ((.h | tonumber) * 3600 + (.m | tonumber) * 60)) | strftime($fmt)) // .)' -- "$STATS"
+}
 
 # ---- mutual review: totals over every review that ended since the cutoff, "reviews fix_now high medium"
 mutual_totals() {
   [[ -r "$STATS" ]] || return 1
-  jq -cR 'fromjson? // empty' -- "$STATS" | jq -s -r --arg s "$cutoff" '
+  review_records | jq -s -r --arg s "$cutoff" '
     def n: . // 0;
-    map(select(.ts >= $s and (.event == "end" or (.event == null and .verdict != null))))
+    map(select(.utc >= $s and (.event == "end" or (.event == null and .verdict != null))))
     | "\(length) \(map(.fix_now | n) | add // 0) \(map(.high | n) | add // 0) \(map(.medium | n) | add // 0)"'
 }
 
@@ -123,13 +134,12 @@ if [[ "$mode" == run ]]; then
   fi
   if [[ -r "$STATS" ]]; then
     readable=1
-    # A torn line (a review killed mid-write) is skipped, not fatal.
-    jq -cR 'fromjson? // empty' -- "$STATS" | jq -s -r --arg s "$cutoff" '
+    review_records | jq -s -r --arg s "$cutoff" '
       def n: . // 0;
       . as $all
       | ($all | map(select(.event == "start" and .run != null)) | map({key: .run, value: .model}) | from_entries) as $model
       | ($all | map(select(.run != null and (.event == "end" or .event == "refused")) | .run) | unique) as $closed
-      | ($all | map(select(.ts >= $s))) as $w
+      | ($all | map(select(.utc >= $s))) as $w
       | ($w | map(select(.event == "start"))) as $starts
       | ($w | map(select(.event == "end" or (.event == null and .verdict != null)))) as $ends
       | ($w | map(select(.event == "refused"))) as $refused
@@ -272,7 +282,7 @@ collect() { # <agent> <dir>
       jq -c --arg agent "$agent" --arg file "$f" '. + {agent: $agent, file: $file}' >>"$work/all.jsonl" || true
   # The UTC suffix: BSD find (macOS) cannot read the T form and silently matches wrongly, and GNU find
   # would otherwise read the time as local.
-  done < <(find "$dir" -type f ${only[@]+"${only[@]}"} -name '*.jsonl' -newermt "$cutoff_day ${cutoff#*T} UTC" -size -60M -print0 2>/dev/null | sort -z)
+  done < <(find "$dir" -type f ${only[@]+"${only[@]}"} -name '*.jsonl' -newermt "${cutoff/T/ } UTC" -size -60M -print0 2>/dev/null | sort -z)
 }
 collect_opencode() {
   local rows cutoff_ms
@@ -528,9 +538,9 @@ else period="since $cutoff_day"; before="the period of the same length before"; 
 
 MF=""
 if [[ -r "$STATS" ]]; then
-  MF="$(jq -cR 'fromjson? // empty' -- "$STATS" | jq -s -c --arg s "$cutoff" --arg p "$prev_cutoff" '
+  MF="$(review_records | jq -s -c --arg s "$cutoff" --arg p "$prev_cutoff" '
     def n: . // 0;
-    def ends($a; $b): map(select(.ts >= $a and .ts < $b and (.event == "end" or (.event == null and .verdict != null))));
+    def ends($a; $b): map(select(.utc >= $a and .utc < $b and (.event == "end" or (.event == null and .verdict != null))));
     ends($s; "9999") as $c | ends($p; $s) as $q
     | {reviews: ($c | length), fixnow: ($c | map(.fix_now | n) | add // 0), high: ($c | map(.high | n) | add // 0),
        with_fix: ($c | map(select((.fix_now | n) > 0)) | length), approved: ($c | map(select(.verdict == "approve")) | length),

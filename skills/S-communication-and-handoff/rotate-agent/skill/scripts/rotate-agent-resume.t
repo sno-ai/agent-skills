@@ -41,10 +41,20 @@ fi
 [[ "$1" == reach ]] || exit 64
 shift
 verb="$1"; shift
+if [[ "$verb" == whoami && -n "${BY_MAIL:-}" ]]; then printf 'watch.man@host\n'; exit 0; fi
+if [[ "$verb" == wait ]]; then printf '%s\n' "$FIXTURE_ROOT/answer.mail"; exit 0; fi
 if [[ "$verb" == call ]]; then
   seat="$1"; prompt="$2"; shift 2
   printf '%s\n' "$prompt" >>"$FIXTURE_ROOT/prompts"
   nonce="$(sed -n 's/.*HANDOFF_READY \([a-f0-9]*\).*/\1/p' <<<"$prompt" | head -n1)"
+  if [[ -n "${BY_MAIL:-}" ]]; then
+    [[ "$SNO_REACH_ADDR" == watch.man@host ]] || exit 4
+    if [[ "$prompt" == HANDOFF_RELEASE* ]]; then nonce="$(awk '{gsub(/\./,"",$2); print $2}' <<<"$prompt")"; word=HANDOFF_RELEASED; else word=HANDOFF_READY; fi
+    # As Reach stores it: the quoted request is wrapped with a trailing =, and the wrapped part carries no > of its own.
+    printf 'From: b\nSubject: Re: [ANSWER] instruction\n\n> If facts are missing, output =\nHANDOFF_LOST %s instead.\n\n%s %s\n' "$nonce" "$word" "$nonce" >"$FIXTURE_ROOT/answer.mail"
+    printf 'call observe %s <call-1@host>: exit 4; stored; receipt not verified\n' "$seat" >&2
+    exit 4
+  fi
   if [[ "$prompt" == HANDOFF_RELEASE* ]]; then
     printf '%s\n' "$seat" >>"$FIXTURE_ROOT/released"
     [[ -z "${RELEASE_FAIL:-}" ]] || { printf 'receiver receipt was not observed\n' >&2; exit 4; }
@@ -185,6 +195,9 @@ printf '#!/usr/bin/env bash\nexit 0\n' >"$root/bin/opencode"; chmod +x "$root/bi
 [[ "$(QUOTA_VERDICT=wait run --to opencode --model free-model --provider opencode --cwd "$root/work" --checkpoint "$record" --work joined --checkpoint-cmd "$checkpoint_cmd")" == 0 ]] &&
   grep -q '^opencode [^ ]* --model opencode/free-model$' "$root/spawned" || fail 'OpenCode takes one provider/model, not a separate provider'
 ok "the pick's separate model and provider start OpenCode as provider/model"
+reset_calls
+[[ "$(QUOTA_VERDICT=wait BY_MAIL=1 recover mailed)" == 0 ]] && grep -q '^rebuilt next_action=unfinished ' "$root/out" || fail 'answers sent by mail were not read'
+ok 'a receiver that answers by mail instead of in its window is heard'
 reset_calls
 printf '#!/usr/bin/env bash\nexit 0\n' >"$root/bin/hermes"; chmod +x "$root/bin/hermes"
 mkdir -p "$root/hermes/logs" "$root/reach/resume.hermes-hermes@$(hostname | tr '[:upper:]' '[:lower:]')"

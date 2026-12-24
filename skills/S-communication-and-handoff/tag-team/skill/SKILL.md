@@ -78,6 +78,8 @@ agent once in this folder, answer it and exit. Then end both windows with
   promise that it answered. Only an explicit answer from the reviewer to this question
   counts. With any exit code, if the output holds no such answer, say the state is unknown
   and give the two `view:` lines.
+- A Codex reviewer often answers by mail. To receive that, run `join-talk` once and put
+  `SNO_REACH_ADDR=<your address>` before the call; after exit 4, read `sno reach inbox --as <your address>`.
 - After a first review that listed defects, report the work as reviewed clean only when the
   reviewer's own answer says so.
 

@@ -58,6 +58,10 @@ or process before treating it as dead.
 
 ## Watchman: arm, read, act
 
+Run `join-talk` first and put `SNO_REACH_ADDR=<your address>` before every `sno reach call`: a Codex
+receiver often answers by mail, and mail to a watchman without an address is refused. The preflight and
+`rotate-agent-resume` find that address and read such an answer themselves.
+
 The scripts ship under this skill's `scripts/`; use their full paths or put them on PATH.
 Test a candidate from the handoff pick before arming:
 

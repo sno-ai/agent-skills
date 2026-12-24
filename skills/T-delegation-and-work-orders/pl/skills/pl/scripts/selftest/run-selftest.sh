@@ -27,7 +27,7 @@ PY
 
 callsign="$selftest_dir/../callsign.sh"
 test_dir="$(mktemp -d)"
-trap 'rm -r -- "$test_dir"' EXIT
+trap 'rm -rf -- "$test_dir"' EXIT
 mkdir -- "$test_dir/home" "$test_dir/blocked-home"
 touch -- "$test_dir/blocked-home/.local"
 

@@ -7,7 +7,7 @@ root="$(mktemp -d)"
 host="$(hostname)"
 socket="cos-claim-$RANDOM"
 signal="cos-claim-done-$RANDOM"
-trap 'env -u TMUX tmux -L "$socket" kill-server >/dev/null 2>&1 || true; rm -r -- "$root"' EXIT
+trap 'env -u TMUX tmux -L "$socket" kill-server >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 
 export SNO_REACH_ROOT="$root/reach"
 export SNO_PL_REGISTRY="$root/registry.tsv"

@@ -23,7 +23,7 @@ host="$(hostname)"
 socket="cos-roster-$RANDOM"
 signal="cos-roster-ready-$RANDOM"
 agent=''
-trap '[[ -z "$agent" ]] || kill "$agent" 2>/dev/null || true; env -u TMUX tmux -L "$socket" kill-server >/dev/null 2>&1 || true; rm -r -- "$root"' EXIT
+trap '[[ -z "$agent" ]] || kill "$agent" 2>/dev/null || true; env -u TMUX tmux -L "$socket" kill-server >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 export SNO_REACH_ROOT="$root/reach"
 
 mkdir -p \

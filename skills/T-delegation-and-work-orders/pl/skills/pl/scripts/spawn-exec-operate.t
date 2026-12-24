@@ -19,6 +19,8 @@ done
 [[ -n "$cos_claim" ]] || { echo 'SKIP: cos skill not installed'; exit 0; }
 restricted_path=/usr/bin:/bin
 real_path="$PATH"
+# Run inside tmux, $TMUX wins over TMUX_TMPDIR, and the cleanup's kill-server closes every window of the caller.
+unset TMUX
 root="$(mktemp -d)"
 host="$(hostname)"
 failure_nested_unit="operate-wall-failure-nested-$$.scope"
@@ -27,7 +29,7 @@ cleanup() {
     systemctl --user kill --kill-whom=all --signal=KILL "$failure_nested_unit" >/dev/null 2>&1 || true
     systemctl --user stop "$failure_nested_unit" >/dev/null 2>&1 || true
     systemctl --user reset-failed "$failure_nested_unit" >/dev/null 2>&1 || true
-    rm -r -- "$root"
+    rm -rf -- "$root"
 }
 trap cleanup EXIT
 

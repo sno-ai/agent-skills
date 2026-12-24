@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 command_path="$(realpath -- "${1:-$(dirname -- "${BASH_SOURCE[0]}")/deliver-proof}")"
 root="$(mktemp -d)"
-trap 'rm -r -- "$root"' EXIT
+trap 'rm -rf -- "$root"' EXIT
 count=0
 
 ok() { count=$((count + 1)); printf 'ok %s - %s\n' "$count" "$1"; }

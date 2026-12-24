@@ -4,7 +4,7 @@ set -Eeuo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 root="$(mktemp -d)"
 session="a1-roster-$$"
-trap 'tmux kill-session -t "$session" 2>/dev/null || true; rm -r -- "$root"' EXIT
+trap 'tmux kill-session -t "$session" 2>/dev/null || true; rm -rf -- "$root"' EXIT
 host="$(hostname)"
 # `sno` finds its reach command under the real HOME, not the test's.
 mkdir -p "$root/bin"

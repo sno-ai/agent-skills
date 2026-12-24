@@ -5,7 +5,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cos_claim="$script_dir/../../../../cos/skills/cos/scripts/cos-claim.sh"
 [[ -x "$cos_claim" ]] || cos_claim="$script_dir/../../cos/scripts/cos-claim.sh"
 root="$(mktemp -d)"
-trap 'rm -r -- "$root"' EXIT
+trap 'rm -rf -- "$root"' EXIT
 mkdir -p "$root/bin" "$root/home" "$root/repo" "$root/logs with spaces"
 printf 'Read this fixture.\n' >"$root/dispatch.md"
 env HOME="$root/home" SNO_PL_REGISTRY="$root/registry.tsv" \

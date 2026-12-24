@@ -4,7 +4,7 @@ set -Eeuo pipefail
 
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
 root="$(mktemp -d)"
-trap 'rm -r -- "$root"' EXIT
+trap 'rm -rf -- "$root"' EXIT
 host="$(hostname)"
 export PL_REGISTRY="$root/registry.tsv"
 export SNO_REACH_ROOT="$root/reach"

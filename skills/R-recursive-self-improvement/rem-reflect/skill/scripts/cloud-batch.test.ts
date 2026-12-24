@@ -200,7 +200,7 @@ test('a saved request too large for the cloud goes out as several runs, without 
   const oldPath = process.env.PATH;
   process.env.PATH = `${bin}:${oldPath ?? ''}`;
   t.after(() => { if (oldPath === undefined) delete process.env.PATH; else process.env.PATH = oldPath; });
-  const session = (id: string): object => ({ session_id: id, version: 1, chunks: [{ text: '记'.repeat(3_500_000) }] });
+  const session = (id: string): object => ({ session_id: id, version: 1, chunks: [{ text: '\u8bb0'.repeat(3_500_000) }] });
   writeJson(join(store, 'staging', '20261215-0337', 'cloud-request.json'), { schema_version: 1, run_id: '20261215-0337', catalogue: [{ name: 'heartbeat' }],
     halves: [{ harness: 'claude-code', sessions: ['answered', 'a', 'b'].map(session) }, { harness: 'codex', sessions: ['c', 'd'].map(session) }],
     usage_reads: [], usage_shown: ['a', 'd'].map(id => ({ session_id: id, lesson_ids: ['L'] })), outcome_summary: {}, history: { pages: [] } });

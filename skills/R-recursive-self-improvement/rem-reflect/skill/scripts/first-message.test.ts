@@ -144,7 +144,7 @@ test('a message reads the last seven days of a long usage ledger, not all of it'
   const store = makeStore(fixtureConfig());
   const now = new Date('2026-12-24T00:00:00Z');
   const row = (day: number, id: string): string => JSON.stringify({ type: 'first-message-recall', session_id: id,
-    time: new Date(now.getTime() - day * 86_400_000).toISOString(), note: '记'.repeat(400) });
+    time: new Date(now.getTime() - day * 86_400_000).toISOString(), note: '\u8bb0'.repeat(400) });
   // More than two read blocks of old rows, then the recent ones.
   const old = Array.from({ length: 8000 }, (_, i) => row(30, `old-${i}`));
   writeFileSync(join(store, 'ledger/usage.jsonl'), [...old, ...['a', 'b', 'c'].map(id => row(2, id))].join('\n') + '\n');

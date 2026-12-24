@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { run } from './rem-reflect.ts';
-import { existingTraces } from './harvest.ts';
+import { existingTraces, traceFiles } from './harvest.ts';
 import { fixtureConfig, makeStore, tmp, FixtureBackend, writeCodexSession, writeStationSettings, codexMeta, codexUser, codexAssistant, codexFailedTest } from './test-helpers.ts';
 import { git } from './store.ts';
 
@@ -28,17 +28,15 @@ function bigStore(old: number, messages: number) {
   return { config, store };
 }
 
-test('a trace read without text keeps its summary and loses only the records', () => {
+test('listing the stored sessions reads each file only up to its metadata line; its records are read on use', () => {
   const { store } = bigStore(2, 20);
-  const full = existingTraces(store);
-  const summary = existingTraces(store, () => false);
-  assert.equal(summary.length, full.length);
-  assert.ok(full.every(trace => trace.records.length > 0));
-  assert.ok(summary.every(trace => trace.records.length === 0));
-  assert.deepEqual(summary.map(trace => [trace.trace_id, trace.skills_loaded, trace.source_mtime]),
-    full.map(trace => [trace.trace_id, trace.skills_loaded, trace.source_mtime]));
-  const one = existingTraces(store, trace => trace.session_id === 'old0');
-  assert.deepEqual(one.filter(trace => trace.records.length).map(trace => trace.session_id), ['old0']);
+  const [first, second] = traceFiles(store);
+  assert.ok(first.trace.records.length > 0);
+  const lines = readFileSync(second.path, 'utf8').split('\n');
+  writeFileSync(second.path, [lines[0], 'not JSON'].join('\n'));
+  const listed = existingTraces(store);
+  assert.deepEqual(listed.map(trace => trace.trace_id), [first, second].map(file => file.trace.trace_id));
+  assert.throws(() => listed[1].records, SyntaxError);
 });
 
 test('a night over a large history holds only its own sessions in memory', t => {

@@ -136,7 +136,7 @@ export function buildCloudBatch(store: string, config: Config, runId: string, re
     catalogue: installedCatalogue(skillRoots(config)),
     usage_reads: readLessonReads(store, []).filter(read => selectedSessions.has(read.session_id)),
     usage_shown: readLessonsShown(store, []).filter(row => selectedSessions.has(row.session_id)),
-    outcome_summary: { adopted_units: skillImpact(skillRoots(config), existingTraces(store, () => false), readLabels(store), ledger) },
+    outcome_summary: { adopted_units: skillImpact(skillRoots(config), existingTraces(store), readLabels(store), ledger) },
     ...(includeHistory ? { history: {
       pages: readPages(store), lessons: readLessons(store),
       proposals: ledger.filter(row => row.type === 'proposal'),
@@ -269,7 +269,7 @@ export function applyCloudResponse(store: string, config: Config, response: Clou
     }
   }
   let citedTraces = new Map<string, Trace>();
-  try { if (citedIds.size) citedTraces = new Map(existingTraces(store, trace => citedIds.has(trace.trace_id)).map(trace => [trace.trace_id, trace])); }
+  try { if (citedIds.size) citedTraces = new Map(existingTraces(store).filter(trace => citedIds.has(trace.trace_id)).map(trace => [trace.trace_id, trace])); }
   catch (error) { appendFileSync(runLog, `trigger match: traces not read: ${String(error)}; lessons land without one\n`); }
   const cited = (id: unknown): Trace | undefined => typeof id === 'string' && citedIds.has(id) ? citedTraces.get(id) : undefined;
   for (const half of response.halves) {
@@ -356,7 +356,7 @@ export function applyCloudResponse(store: string, config: Config, response: Clou
         judgment_id: item.judgment_id, target_hashes: hashes });
       linked.add(item.judgment_id);
     }
-    const traces = new Map(existingTraces(store, () => false).map(trace => [trace.trace_id, trace]));
+    const traces = new Map(existingTraces(store).map(trace => [trace.trace_id, trace]));
     const labels = readLabels(store);
     // A judgment counts when this session was shown the lesson at start (the index line carries the advice) or read it in full.
     const seen = new Set(readLessonReads(store, []).map(read => `${read.session_id}::${read.lesson_id}`));
@@ -383,7 +383,7 @@ export function applyCloudResponse(store: string, config: Config, response: Clou
         harmful: lesson.harmful + Number(item.effect === 'harmful') }]);
     }
   }
-  atomicWrite(join(store, reflectionFiles.index), renderIndex(readPages(store), existingTraces(store, () => false)));
+  atomicWrite(join(store, reflectionFiles.index), renderIndex(readPages(store), existingTraces(store)));
   observe('rsi.lesson', { level: 'user', count: userLessonsIssued },
     join(store, reflectionFiles.staging, response.run_id, reflectionFiles.runLog));
   for (const [project, count] of projectLessonsIssued) {

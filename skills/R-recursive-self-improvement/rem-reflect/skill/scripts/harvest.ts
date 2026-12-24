@@ -201,23 +201,6 @@ function withStoredRecords(trace: Trace, path: string): Trace {
   return Object.defineProperty(trace, 'records', { configurable: true, enumerable: true, get: () => storedRecords(path) });
 }
 
-// Every stored session, all versions. `withText` picks the traces whose records can be read; every other
-// trace comes back with `records: []`.
-// A caller passes `() => false` only when it reads a trace's summary fields, never its text.
-export function existingTraces(store: string, withText: (trace: Trace) => boolean = () => true): Trace[] {
-  return walk(join(store, 'raw'), true).filter(path => /\.v\d+\.json$/.test(path)).map(path => {
-    const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    if (!isObject(value) || typeof value.session_id !== 'string' || typeof value.version !== 'number'
-      || !Array.isArray(value.source_line_range) || !Array.isArray(value.records)) throw new Error(`raw: invalid trace ${path}`);
-    // Store-owned immutable format; reject missing identity before indexing it.
-    if (!['claude-code', 'codex', 'hermes', 'openclaw', 'cursor', 'gemini', 'grok', 'opencode'].includes(String(value.agent_id))) throw new Error(`raw: invalid agent_id ${path}`);
-    const trace = value as unknown as Trace;
-    if (withText(trace)) return withStoredRecords(trace, path);
-    trace.records = [];
-    return trace;
-  });
-}
-
 type TraceVersion = Pick<Trace, 'session_id' | 'agent_id' | 'user_id' | 'version' | 'source_line_range' | 'source_path' | 'source_mtime'>;
 
 function firstLine(path: string): string {
@@ -235,6 +218,20 @@ function firstLine(path: string): string {
     return Buffer.concat(chunks).toString('utf8');
   } finally { closeSync(fd); }
 }
+
+// Every stored session, all versions, with the path of its file. Only the first line of each file, the metadata, is
+// read here: the text of all stored sessions is many gigabytes, and `records` reads one session's when it is used.
+export function traceFiles(store: string): { path: string; trace: Trace }[] {
+  return walk(join(store, 'raw'), true).filter(path => /\.v\d+\.json$/.test(path)).map(path => {
+    const value: unknown = JSON.parse(firstLine(path).replace(/,"records":\[$/, '}'));
+    if (!isObject(value) || typeof value.session_id !== 'string' || typeof value.version !== 'number'
+      || !Array.isArray(value.source_line_range)) throw new Error(`raw: invalid trace ${path}`);
+    // Store-owned immutable format; reject missing identity before indexing it.
+    if (!['claude-code', 'codex', 'hermes', 'openclaw', 'cursor', 'gemini', 'grok', 'opencode'].includes(String(value.agent_id))) throw new Error(`raw: invalid agent_id ${path}`);
+    return { path, trace: withStoredRecords(value as unknown as Trace, path) };
+  });
+}
+export function existingTraces(store: string): Trace[] { return traceFiles(store).map(file => file.trace); }
 
 function traceVersions(store: string): TraceVersion[] {
   return walk(join(store, 'raw'), true).filter(path => /\.v\d+\.json$/.test(path)).map(path => {

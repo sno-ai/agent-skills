@@ -199,6 +199,8 @@ export PATH="$root/bin:$PATH"
 unset TMUX TMUX_PANE
 export ORCA_TAB_ID=11111111-1111-4111-8111-111111111111
 export ORCA_TERMINAL_HANDLE=term_test
+# Reach prefers this variable, then an installed orca-ide, over the stub on PATH.
+export ORCA_CLI_COMMAND="$root/bin/orca"
 printf 'orca-target\tall\tpl.orca-target@%s\torca-target\tcodex\tunclaimed\tRUN\tOrca lane.\n' \
     "$host" >>"$SNO_PL_REGISTRY"
 cd "$root/orca-repo"

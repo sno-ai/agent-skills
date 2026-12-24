@@ -336,7 +336,7 @@ status="$(grun)"
 grep -Eq '^  SELF  gemini  transcript_full.jsonl: The parser test fails because my earlier edit' "$root/out" &&
   grep -Eq '^  SELF  gemini  session-2026-09-30T10-00-s1.jsonl: The flag is --dry-run; my earlier edit used the wrong name' "$root/out" ||
   fail '--list names both Gemini moments, the Gemini CLI one with its patched text'
-[[ "$(wc -l <"$root/agy-calls")" == 2 ]] && ! grep -Evq '^CALL --mode plan --input-format stream-json --output-format stream-json --settings \{"trustedWorkspaces":\["/[^"]+/gemini-cwd\.[0-9]+"\]\} -p=$' "$root/agy-calls" &&
+(( $(wc -l <"$root/agy-calls") == 2 )) && ! grep -Evq '^CALL --mode plan --input-format stream-json --output-format stream-json --settings \{"trustedWorkspaces":\["/[^"]+/gemini-cwd\.[0-9]+"\]\} -p=$' "$root/agy-calls" &&
   [[ "$(sed -E 's/.*\["([^"]+)".*/\1/' "$root/agy-calls" | sort)" == "$(cut -d'|' -f1 "$root/agy-env" | sort)" ]] ||
   fail 'each Gemini moment goes to agy once, read-only in plan mode, with the folder it runs in trusted'
 IFS='|' read -r judge_cwd judge_child <"$root/agy-env"

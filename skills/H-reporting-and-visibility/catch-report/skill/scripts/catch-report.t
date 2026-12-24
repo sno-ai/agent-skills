@@ -230,6 +230,24 @@ status="$(srun --list)"
 grep -Eq '^  SELF  claude  s1.jsonl: .*introduced a bug in the parser' "$root/out" && grep -Eq '^  PROMPTED  claude  s1.jsonl: .*login redirect' "$root/out" && grep -Eq '^  SELF  codex  rollout-s2.jsonl: .*empty case' "$root/out" && grep -Eq '^  SELF  claude  s1.jsonl: Der Test ist rot' "$root/out" || fail '--list shows each moment with the model verdict, the agent and the conversation'
 ok '--limit and --agent bound the work'
 
+# current Codex keeps command output in custom_tool_call_output, as a list of texts
+mkdir -p "$root/codex-exec"
+cxo() { jq -cn '{type: "response_item", payload: {type: "custom_tool_call_output", output: ($ARGS.positional | map({type: "input_text", text: .}))}}' --args "$@"; }
+{
+  cx user input_text 'run the tests'
+  cxo $'Script completed\nWall time 0.1 seconds\nOutput:\n' '{"exit_code":1,"output":"1 failed"}'
+  cx assistant output_text 'The loop bound I changed is off by one; correcting it.'
+  cx user input_text 'continue'
+  cxo $'Script failed\nWall time 0.1 seconds\nOutput:\n' 'no such file'
+  cx assistant output_text 'Switching to the right file name.'
+  cx user input_text 'continue'
+  cxo $'Script completed\nWall time 0.1 seconds\nOutput:\n' '{"exit_code":0,"output":"12 passed"}'
+  cx assistant output_text 'All tests pass now.'
+} >"$root/codex-exec/rollout-s9.jsonl"
+status="$(run self --since 2026-09-20 --codex-dir "$root/codex-exec" --agent codex --stats "$root/stats.jsonl")"
+[[ "$status" == 0 ]] && has 'admitting an error): 2; judged: 2' || fail 'a failed command of a current Codex session is a moment, a passed one is not'
+ok 'self reads the command output of current Codex sessions'
+
 # Cursor conversations: only transcripts under agent-transcripts are read, and cursor-agent judges them.
 cat >"$root/bin/cursor-agent" <<'SH'
 #!/usr/bin/env bash

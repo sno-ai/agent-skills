@@ -186,7 +186,7 @@ do_self() {
 #    agent's own model then judges each moment. A conversation is first reduced to short rows:
 #    A = assistant text, U = user text, F = failing tool output, T = other tool output.
 ADMIT='(my mistake|i was wrong|i made a mistake|i introduced (a|the) (bug|regression)|that was a bug in my|the bug was in my|i broke |i missed |i got (that|this|it) wrong|turns out i |i overlooked|my (earlier|previous|first) (fix|change|edit|attempt|code|assumption) (was wrong|broke|missed|did not|didn.t))'
-FAILING='(^|\n)(not ok|FAIL|FAILED|Error|error:|Traceback|[A-Za-z]+Error:)|[Ee]xit code [1-9]|exited with code [1-9]'
+FAILING='(^|\n)(not ok|FAIL|FAILED|Error|error:|Traceback|[A-Za-z]+Error:)|[Ee]xit[_ ]code"?:? ?[1-9]|exited with code [1-9]'
 # Chinese admissions (wrote it backwards, wrote it wrong, got it wrong, my fault, I was wrong), as escapes
 # because shipped files hold no CJK characters.
 ADMIT_ZH="$(jq -rn '"\u5199\u53cd|\u5199\u9519|\u641e\u9519|\u5f04\u9519|\u6211\u7684\u9519|\u6211\u9519\u4e86"')"
@@ -203,7 +203,8 @@ ROWS_CODEX='
   .timestamp as $ts | (if .type == "response_item" then .payload as $p
     | if $p.type == "message" and $p.role == "assistant" then ($p.content[]? | select(.type == "output_text") | {k: "A", t: .text})
       elif $p.type == "message" and $p.role == "user" then ($p.content[]? | {k: "U", t: (.text // "")})
-      elif $p.type == "function_call_output" then (($p.output | tostring) as $c | if ($c | test($failing; "i")) then {k: "F", t: $c[:300]} else {k: "T"} end)
+      elif $p.type == "function_call_output" or $p.type == "custom_tool_call_output" then
+        (($p.output | if type == "array" then map(.text? // "") | join("\n") else tostring end) as $c | if ($c | test("^Script failed|" + $failing; "i")) then {k: "F", t: $c[:300]} else {k: "T"} end)
       else empty end
   else empty end) | . + {ts: $ts}'
 # Cursor rows: `{role, message: {content}}`, no tool output and no timestamps, so only admissions qualify.

@@ -696,6 +696,16 @@ case_foreign_slots() { # /tmp/codex-review-slots made by another account
 }
 check "a slot folder another account made does not block every review" case_foreign_slots
 
+case_caller_from_command_text() { # an agent named in the command is not the caller
+    ledger="$ROOT/ledger-caller.jsonl"; : > "$ledger"
+    printf '#!/bin/bash\nbash -c "$1; true"\n' > "$ROOT/bin/hermes"; chmod +x "$ROOT/bin/hermes"
+    env -u REVIEW_CALLER -u SNO_REACH_ADDR -u CURSOR_AGENT REVIEW_AUTHOR_MODEL=anthropic/x STATS_FILE="$ledger" MAX_RETRIES=0 POLL_SECS=1 \
+        "$ROOT/bin/hermes" "FOCUS='how codex is called' bash '$REVIEW' '$TARGET'" >/dev/null 2>&1
+    rm "$ROOT/bin/hermes"
+    has '"caller":"hermes"'
+}
+check "an agent named in the shell command is not taken for the caller" case_caller_from_command_text
+
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {
     ledger="$ROOT/ledger-cap.jsonl"; : > "$ledger"

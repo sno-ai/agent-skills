@@ -125,6 +125,7 @@ agent_from_command() {
     read -r -a words <<< "$1"
     for word in "${words[@]}"; do
         case "${word##*/}" in
+            -c|-[a-z]c) return 1 ;;    # what follows is a shell command, which may name any agent
             claude) printf claude-code; return ;;
             codex|hermes|openclaw|grok|opencode) printf '%s' "${word##*/}"; return ;;
             opencode-pty) printf opencode; return ;;

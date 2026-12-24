@@ -57,7 +57,7 @@ echo "=== since $SINCE  (now $now_local) ==="
 
 # 1. Mailbox movement. Read the strict repository seat through the public log,
 #    then restore the compact timestamp prefix consumed by this script.
-if ! log=$(sno reach log --as "$SEAT" 2>/dev/null |
+if ! log=$(TZ=UTC sno reach log --as "$SEAT" 2>/dev/null |
 	python3 -c '
 import datetime
 import sys

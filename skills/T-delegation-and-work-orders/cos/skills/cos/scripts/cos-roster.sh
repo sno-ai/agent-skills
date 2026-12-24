@@ -231,7 +231,8 @@ def mailbox_command(address, verb):
     try:
         result = subprocess.run(
             ["sno", "reach", verb, "--as", address],
-            capture_output=True, text=True, timeout=15)
+            capture_output=True, text=True, timeout=15,
+            env=dict(os.environ, TZ="UTC"))   # `log` prints times in the caller's zone
     except (OSError, subprocess.SubprocessError):
         return None
     if result.returncode != 0:

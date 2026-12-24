@@ -76,7 +76,7 @@ check 'the new registry header names the reach_address column' test "$(head -n 1
   $'home_repo\tlane\treach_address\theartbeat_name\truntime\towning_cos\tstate\tnote'
 
 # A repository folder is not always a valid address part, and a PL can start below its root.
-for name in 'My App' '我的项目' '我的计划'; do
+for name in 'My App' $'\xe6\x88\x91\xe7\x9a\x84\xe9\xa1\xb9\xe7\x9b\xae' $'\xe6\x88\x91\xe7\x9a\x84\xe8\xae\xa1\xe5\x88\x92'; do
   mkdir -p "$root/$name/web"
   git -C "$root/$name" init -q
   open_lane --repo "$root/$name/web"

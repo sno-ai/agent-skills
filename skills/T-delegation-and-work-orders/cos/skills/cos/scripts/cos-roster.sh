@@ -36,8 +36,9 @@
 # on top of live ones. Any observation gap yields UNKNOWN and exit 3.
 #
 # ROLE from argv, positively identified: the binary basename must be exactly
-# `codex` or `claude`. For Codex the token right after it decides — `exec` is an
-# executor a PL spawned, a service subcommand (mcp-server, app-server,
+# `codex` or `claude`. A runtime started by spawn-exec.sh (a child of its `.runner`
+# script) is an executor. Otherwise, for Codex the token right after it decides — `exec`
+# is a headless executor, a service subcommand (mcp-server, app-server,
 # remote-control …) is not an agent and is dropped, anything else is an
 # interactive window. For Claude, `-p`/`--print` is a one-shot headless run and
 # anything else is a window. Windows are counted across known agent runtimes.
@@ -501,6 +502,9 @@ def root_normaliser(known_roots):
     return normalise
 
 
+SPAWN_RUNNER = re.compile(r"(?:\S*/)?bash .*\.runner$")
+
+
 def agent_role(args):
     """None (not an agent) | 'executor' | 'window'. Positive identification: the
     binary basename must be exactly `codex` or `claude` — which excludes helper
@@ -554,13 +558,14 @@ def scan_processes(normalise=lambda p: p):
         return {}, False
 
     ok = True
-    procs, turn_parents = {}, set()
+    procs, parents, turn_parents = {}, {}, set()
     for line in proc.stdout.splitlines():
         parts = line.strip().split(None, 2)
         if len(parts) < 3:
             continue
         pid, ppid, args = parts
         procs[pid] = args
+        parents[pid] = ppid
         if "systemd-inhibit" in args and TURN_LOCK_MARKER in args:
             turn_parents.add(ppid)
 
@@ -579,7 +584,10 @@ def scan_processes(normalise=lambda p: p):
 
         if "systemd-inhibit" in args:
             continue
-        role = agent_role(args)
+        # spawn-exec.sh runs an interactive runtime directly under its `<log>.runner` script;
+        # the arguments alone would call that executor a window.
+        spawned = SPAWN_RUNNER.match(procs.get(parents[pid], ""))
+        role = "executor" if spawned else agent_role(args)
         if role is None:
             continue
         binary = "claude" if any(os.path.basename(t) == "claude"

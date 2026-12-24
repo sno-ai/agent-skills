@@ -567,7 +567,7 @@ subject of the work, check it yourself on a cadence with the rawest path (`sno r
 seats`, `doctor --as <seat>`); the heartbeat-ring that makes you read your own inbox every
 tick is that independent check. **When two channels can carry the same order, take the one
 that can tell you it failed**: a keystroke typed into a window exits 0 and proves nothing,
-and a `codex exec` executor reads no terminal input at all — never report an order
+and a headless `codex exec` executor reads no terminal input at all — never report an order
 delivered on a `send-keys` exit status.
 
 ### The send protocol — mandatory, every card
@@ -1008,7 +1008,8 @@ from such a query reach the owner while they are deciding on them.
 
 What actually works, and what a liveness query must use: for the turn lock, find processes
 whose `comm` is exactly `systemd-inhibit` and read the **parent pid** — never grep the
-`--why` text. For executors, test argument **position** (`$3 ~ /codex$/ && $4=="exec"`), not
+`--why` text. For executors, find the direct child of a `<log>.runner` script (what
+`spawn-exec.sh` starts), or test argument **position** (`$3 ~ /codex$/ && $4=="exec"`), never
 a substring. For heartbeats, read `sno heartbeat --list` (machine-wide, yours marked), never a process
 grep. `cos-roster.sh` already does the process checks correctly; run it instead of retyping a grep.
 
@@ -1096,7 +1097,8 @@ Order of evidence:
    whose columns contain spaces; the inhibitor's own working directory gives the repo, and
    its parent's arguments give the role. An armed heartbeat is reachability evidence,
    never proof of progress or delivery.
-2. **Role from arguments** — `codex exec …` is an executor a PL spawned; plain `codex …`
+2. **Role from arguments and parent** — an agent directly under a `<log>.runner` script is an
+   executor `spawn-exec.sh` started, and `codex exec …` is a headless one; any other `codex …`
    is an interactive window, either a PL or one the owner opened. Those two are not
    distinguishable, and that limit is stated rather than guessed away.
 3. **Heartbeat file and inbox movement** — auxiliary only, never decisive.

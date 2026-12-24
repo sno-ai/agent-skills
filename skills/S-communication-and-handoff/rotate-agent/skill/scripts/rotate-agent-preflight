@@ -134,14 +134,10 @@ if tmux capture-pane -p -t "$pane" | grep -qi 'trust'; then
   fail receiver-trust "$TO stopped at its trust prompt in $CWD" "open $TO once in $CWD by hand, accept the prompt, exit, then rerun"
 fi
 nonce="PREFLIGHT_$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
-answer="$(bounded 120 sno reach call "$SEAT" "Reply with exactly $nonce and nothing else." --expect "$nonce" --timeout 120)" ||
+bounded 120 sno reach call "$SEAT" "Reply with exactly $nonce and nothing else." --expect "$nonce" --timeout 120 >/dev/null ||
   fail receiver-answer "$TO did not answer a call" "try the next candidate"
 if [[ "$TO" == hermes ]]; then
-  receipt="$(jq -er 'select(.verified == true) | .deliveryReceipt | select(type == "string" and length > 0)' <<<"$answer")" || receipt=''
-  actual=''
-  if [[ -n "$receipt" ]]; then
-    actual="$(bounded 20 "$HERE/rotate-agent-answer-provider" --agent "$TO" --seat "$SEAT" --receipt "$receipt")" || actual=''
-  fi
+  actual="$(bounded 20 "$HERE/rotate-agent-answer-provider" --agent "$TO" --seat "$SEAT" --latest)" || actual=''
   if [[ -z "$actual" || "$actual" != "$PROVIDER" ]]; then
     printf 'rotate-agent-preflight: operation=answer seat=%s command=call error=wrong-or-unknown-provider expected=%s actual=%s\n' "$SEAT" "$PROVIDER" "${actual:-unknown}" >&2
     fail receiver-answer "provider was ${actual:-unknown}, expected $PROVIDER" "try the next candidate"

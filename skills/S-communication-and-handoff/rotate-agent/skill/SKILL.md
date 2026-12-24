@@ -158,7 +158,7 @@ sno reach call <A-seat> "ROTATE: run the handoff skill now; receiver kind <kind>
 
 The handoff skill verifies readiness without writes. Hermes readiness
 must be attributed using `rotate-agent-answer-provider --agent <agent> --seat <B-seat>
---receipt <REACH-RECEIPT-id>` with the call's `deliveryReceipt`. No provider or a
+--latest`, right after the answer. No provider or a
 wrong provider fails that candidate before A releases. Claude Code, Codex and Grok have fixed vendors. Use the selected Antigravity model to identify its vendor.
 For OpenCode, get B's session ID from `.opencode_session` in `<state>/<B>/reachable.json`, where
 `<state>` is Reach's state root `${SNO_REACH_ROOT:-~/.local/state/sno-reach}`.
@@ -215,4 +215,4 @@ under that state path; another handoff uses a fresh label and state path.
 
 If every candidate fails, report `HOLD no-candidate`; A continues when still able.
 Do not make a blind read or a changed model name into success. Hermes provider
-comes from the last successful API call in the receipt's turn span. Unknown attribution is failure, and independent work continues.
+comes from the seat's last successful API call. Unknown attribution is failure, and independent work continues.

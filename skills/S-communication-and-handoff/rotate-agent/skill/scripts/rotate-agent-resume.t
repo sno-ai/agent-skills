@@ -185,4 +185,11 @@ printf '#!/usr/bin/env bash\nexit 0\n' >"$root/bin/opencode"; chmod +x "$root/bi
 [[ "$(QUOTA_VERDICT=wait run --to opencode --model free-model --provider opencode --cwd "$root/work" --checkpoint "$record" --work joined --checkpoint-cmd "$checkpoint_cmd")" == 0 ]] &&
   grep -q '^opencode [^ ]* --model opencode/free-model$' "$root/spawned" || fail 'OpenCode takes one provider/model, not a separate provider'
 ok "the pick's separate model and provider start OpenCode as provider/model"
+reset_calls
+printf '#!/usr/bin/env bash\nexit 0\n' >"$root/bin/hermes"; chmod +x "$root/bin/hermes"
+mkdir -p "$root/hermes/logs" "$root/reach/resume.hermes-hermes@$(hostname | tr '[:upper:]' '[:lower:]')"
+printf '{"session_id":"s1"}\n' >"$root/reach/resume.hermes-hermes@$(hostname | tr '[:upper:]' '[:lower:]')/transcript.json"
+printf 'INFO [s1] agent.conversation_loop: API call #1: model=qwen provider=local in=1 out=1\n' >"$root/hermes/logs/agent.log"
+[[ "$(HERMES_HOME="$root/hermes" QUOTA_VERDICT=wait run --to hermes --model qwen --provider local --cwd "$root/work" --checkpoint "$record" --work hermes --checkpoint-cmd "$checkpoint_cmd")" == 0 ]] || fail 'a ready Hermes receiver on the chosen provider was refused'
+ok 'a Hermes receiver that answered on the chosen provider is released'
 printf '1..%s\n' "$count"

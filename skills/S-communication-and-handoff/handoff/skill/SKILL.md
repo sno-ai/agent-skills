@@ -95,7 +95,7 @@ effect of handoff. Secrets and raw credentials do not belong in the brief.
    readiness nonce, measured digest and intended checkout. B makes no task edits. A checks
    new receiver output, not a prompt echo. Before release, a picked Hermes receiver
    must answer on the chosen vendor: use rotate-agent's `rotate-agent-answer-provider`
-   with `--agent <agent> --seat <B> --receipt <call-deliveryReceipt>`. Unknown or wrong provider
+   with `--agent <agent> --seat <B> --latest`, right after the answer. Unknown or wrong provider
    fails that candidate; log the seat/model/error and try the next pick candidate with B paused.
    Claude Code, Codex and Grok have fixed vendors. Use the selected Antigravity model to identify its vendor. For OpenCode, get B's session ID from `.opencode_session`
    in `<state>/<B>/reachable.json`, where `<state>` is Reach's state root `${SNO_REACH_ROOT:-~/.local/state/sno-reach}`.

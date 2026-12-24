@@ -110,7 +110,7 @@ if (( verify_status > 1 )); then
   log_failure verify "$CHECKPOINT" "$verify_out" 'receiver will reconcile available files and task records'
 fi
 rebuild() {
-  local agent="$1" model="$2" provider="$3" cli kind seat spawned nonce ready release_status receipt actual_provider
+  local agent="$1" model="$2" provider="$3" cli kind seat spawned nonce ready release_status actual_provider
   cli="$agent"; kind="$agent"
   case "$agent" in claude-code) cli=claude; kind=claude ;; agy) kind=gemini ;; esac
   command -v "$cli" >/dev/null || { log_failure rebuild "$agent" 'CLI unavailable' 'brief retained'; return 1; }
@@ -152,11 +152,7 @@ Confirm the exact unfinished next action is recoverable, then output HANDOFF_REA
     return 2
   fi
   if [[ "$agent" == hermes ]]; then
-    receipt="$(jq -er 'select(.verified == true) | .deliveryReceipt | strings | select(length > 0)' <<<"$ready")" || receipt=''
-    actual_provider=''
-    if [[ -n "$receipt" ]]; then
-      actual_provider="$(bounded 20 "$HERE/rotate-agent-answer-provider" --agent "$agent" --seat "$seat" --receipt "$receipt")" || actual_provider=''
-    fi
+    actual_provider="$(bounded 20 "$HERE/rotate-agent-answer-provider" --agent "$agent" --seat "$seat" --latest)" || actual_provider=''
     if [[ -z "$actual_provider" || "$actual_provider" != "$provider" ]]; then
       log_failure readiness "$seat" "wrong-or-unknown-provider expected=$provider actual=${actual_provider:-unknown}" 'receiver remains paused'
       return 1

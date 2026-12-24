@@ -222,4 +222,11 @@ wait
 [[ "$(run check "$root/parallel/work.md")" == 0 ]] || fail "proofs run side by side lost rows: $(tail -n 1 "$root/out")"
 ok 'proofs run side by side all keep their rows'
 
+charter crlf
+printf '# Work\r\n\r\n## Success checks\r\n1. a\r\n\r\n## Proof\r\n\r\n## Report\r\n' >"$root/crlf/work.md"
+[[ "$(run run "$root/crlf/work.md" 1 -- true)" == 0 ]] || fail 'a charter with CRLF line endings runs'
+[[ "$(run check "$root/crlf/work.md")" == 0 ]] || fail 'a charter with CRLF line endings checks'
+! grep -qv $'\r$' "$root/crlf/work.md" || fail 'a charter with CRLF line endings keeps them'
+ok 'a charter with CRLF line endings is proven and keeps them'
+
 printf '1..%s\n' "$count"

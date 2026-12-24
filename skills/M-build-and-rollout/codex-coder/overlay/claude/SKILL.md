@@ -20,7 +20,7 @@ integration, or repository suites require the owner's explicit request, not disp
 approval. New security checks require the owner's specific approval; auxiliary checks
 must not block the requested function or development work.
 
-Act as a thin dispatcher. Determine the target language, then hand the whole implementation to Codex through a direct `codex exec` run owned by this session. The canonical language instructions live where Codex reads skills: `~/.codex/skills`, `~/.agents/skills`, or `.agents/skills` in the project; do not use same-named Claude skills as substitutes.
+Act as a thin dispatcher. Determine the target language, then hand the whole implementation to Codex through a direct `codex exec` run owned by this session. The canonical language instructions live where Codex reads skills: `${CODEX_HOME:-~/.codex}/skills`, `~/.agents/skills`, or `.agents/skills` in the project; do not use same-named Claude skills as substitutes.
 
 The frontmatter's `low` effort applies only to dispatch. Leave the coding run's model and effort to Codex unless overridden below.
 

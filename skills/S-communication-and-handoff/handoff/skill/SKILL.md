@@ -77,7 +77,8 @@ effect of handoff. Secrets and raw credentials do not belong in the brief.
    and `agy` to `gemini` (Antigravity CLI). Other launch kinds match their ids.
    Always pass `--window` so the receiver remains visible after the caller leaves. Never hand a task to an ACP seat.
    Inspect the returned seat and actual runtime/checkout. `sno reach doctor --as <B>` checks
-   readiness. Also look at B's window: an agent that never ran in this folder stops at its first-run,
+   readiness. Also read B's window before you call it, with `tmux capture-pane -pt <handle>` and the handle
+   `spawn` printed: an agent that never ran in this folder stops at its first-run,
    sign-in, folder-trust or permission question, and `doctor` still passes. Those questions are the
    user's to answer: never press a key in that window. Tell the user to open that agent once in this
    folder, answer them and exit; keep ownership, and try the next candidate or wait. If A will send cards,

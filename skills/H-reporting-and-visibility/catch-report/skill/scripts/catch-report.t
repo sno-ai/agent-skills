@@ -106,6 +106,17 @@ status="$(TZ="$zone" run run --since 30m --stats "$root/zone.jsonl" --findings "
 has 'Mutual review found 1 problems' && has ', finished: 1,' && grep -q '^Findings first seen since .*: 1 ' "$root/out" || fail 'outside UTC a 30-minute window counts the review and the finding of the last 30 minutes, not the older review'
 ok 'a short window counts the same reviews in every time zone'
 
+# reviewers take turns: a review counts for the model that answered, not for the configured Codex model
+{
+  printf '{"ts":"2026-09-25T10:00:00+00:00","event":"start","run":"%s","model":"model-a"}\n' n1 n2 n3
+  printf '{"ts":"2026-09-25T10:05:00+00:00","event":"end","run":"n1","verdict":"approve","reviewer":"codex","reviewer_model":""}\n'
+  printf '{"ts":"2026-09-25T10:05:00+00:00","event":"end","run":"n2","verdict":"approve","reviewer":"grok","reviewer_model":"model-g"}\n'
+  printf '{"ts":"2026-09-25T10:05:00+00:00","event":"end","run":"n3","verdict":"approve","reviewer":"claude-code","reviewer_model":""}\n'
+} >"$root/turns.jsonl"
+status="$(run run --since 2026-09-20 --stats "$root/turns.jsonl" --findings "$root/findings.jsonl")"
+for who in model-a model-g claude-code; do has "$who 1 runs" || fail "the review by $who is listed under its own name"; done
+ok 'a review is listed under the reviewer that answered'
+
 # unreadable sources are named, the rest still prints
 status="$(run run --since 2026-09-20 --stats "$root/none.jsonl" --findings "$root/findings.jsonl")"
 [[ "$status" == 0 ]] && grep -Eq '^not read: .*none.jsonl -> ' "$root/out" && has 'Findings first seen since' || fail 'a missing stats file is named and the ledger part still prints'

@@ -46,6 +46,7 @@ change added that no observed failure or stated requirement needs (a lock, cap, 
 map, flag, gate, state table, queue, one-caller abstraction, un-retired old path, test that restates
 the code). A Cut item is always a deletion or a swap for something that already exists, never an
 addition, and it counts against the verdict: unrequested behaviour is a defect.
+The feature the change exists to add is never cut, even when the reviewer lists it: keep it and tell the user.
 
 **By default (a project may choose otherwise), a finding is not an instruction to add code.** The defect report comes back
 in two tiers and the active agent keeps them apart: **"Must fix"** holds only findings on the

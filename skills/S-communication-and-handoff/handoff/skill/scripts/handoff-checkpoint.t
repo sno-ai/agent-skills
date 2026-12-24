@@ -152,6 +152,14 @@ grep -q 'step one finished' "$record" || fail 'agent-written text survives'
 ok 'refresh rewrites only the machine record'
 
 # the record file may live inside the checkout without disturbing verify
+if (( $(id -u) != 0 )); then
+    printf 'private\n' >"$repo/unreadable.txt"
+    chmod 000 "$repo/unreadable.txt"
+    [[ "$(cd -- "$repo" && run "$root/unreadable.md")" == 0 ]] && grep -Fqx -- '- ?? unreadable.txt sha256:-' "$root/unreadable.md" || fail 'a file this user cannot read stopped the record'
+    rm -f -- "$repo/unreadable.txt"
+    ok 'a file this user cannot read is listed without a hash'
+fi
+
 inside="$repo/progress-inside.md"
 (cd -- "$repo" && "$command_path" "$inside" >/dev/null 2>&1)
 status="$(run --verify "$inside")"

@@ -54,7 +54,8 @@ git_state() {
     while IFS= read -r -d '' entry; do
         xy="${entry:0:2}"; path="${entry:3}"
         [[ "$path" == "$skip" || ( -n "$skip" && "$path" == "$skip.lock" ) ]] && continue
-        if [[ -f "$top/$path" ]]; then hash="$(sha256sum <"$top/$path" | cut -d' ' -f1)"; else hash='-'; fi
+        if [[ -f "$top/$path" && -r "$top/$path" ]]; then hash="$(sha256sum <"$top/$path" | cut -d' ' -f1)"
+        else hash='-'; fi
         UNCOMMITTED["$path"]="${xy// /} $hash"
     done < <(git -C "$top" status --porcelain=v1 -z --untracked-files=all --no-renames)
 }

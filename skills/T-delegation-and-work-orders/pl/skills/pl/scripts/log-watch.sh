@@ -196,7 +196,8 @@ tail_pid=$!
 # The timer writes a deadline line, which the loop ignores after any log output.
 started=0
 if (( deadline > 0 )); then
-  ( sleep "$deadline"; printf '\004STARTUP-DEADLINE\n' > "$fifo" 2>/dev/null ) &
+  # Its output is closed: the sleep outlives a kill of the subshell and would hold a caller's pipe open.
+  ( sleep "$deadline"; printf '\004STARTUP-DEADLINE\n' > "$fifo" ) >/dev/null 2>&1 &
   timer_pid=$!
 fi
 

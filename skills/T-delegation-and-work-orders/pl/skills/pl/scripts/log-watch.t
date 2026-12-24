@@ -151,5 +151,9 @@ check "unknown flag exits 64" \
 check "non-numeric startup deadline exits 64" \
   bash -c 'bash "$1" --log /dev/null --startup-deadline soon 2>/dev/null; test $? -eq 64' _ "$WATCH"
 
+# A caller that captures the output gets it when the run ends, not when the startup timer does.
+check 'a finished watch releases its output at once' \
+  bash -c 'timeout 20 bash -c "out=\$(bash \"\$1\" --log \"\$2\" --startup-deadline 60); :" _ "$1" "$2"' _ "$WATCH" "$fixture"
+
 printf '1..%d\n' "$tests"
 [[ "$failures" -eq 0 ]] || { printf '%d failure(s)\n' "$failures" >&2; exit 1; }

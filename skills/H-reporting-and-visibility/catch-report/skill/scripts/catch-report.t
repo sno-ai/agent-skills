@@ -54,6 +54,10 @@ status="$(run run --since ' ' --stats "$root/stats.jsonl" --findings "$root/find
 status="$(run run --since $'\t' --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
 [[ "$status" == 2 && ! -s "$root/out" ]] && grep -q '^catch-report: cannot read --since' "$root/err" ||
   fail "a tab-only --since exits 2 with no stdout and the unreadable date message (got $status)"
+for since in 2w '7 days' 3days; do
+  status="$(run run --since "$since" --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
+  [[ "$status" == 2 && ! -s "$root/out" ]] || fail "--since '$since' exits 2 instead of reading another period (got $status)"
+done
 ok 'usage: no arguments and --help exit 0, wrong input exits 2'
 
 for option in --since --stats --findings --limit --agent --claude-dir --codex-dir --cursor-dir --gemini-dir; do

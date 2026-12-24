@@ -26,7 +26,7 @@ Lancez ces commandes dans le dossier de votre projet, ou ajoutez `-g` pour insta
 
 Certains skills ont besoin des programmes de Sno Station pour fonctionner. Pour tout installer, programmes compris, dites à votre agent `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Une IA d’un autre fournisseur relit votre modification dans une nouvelle session.
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Une IA d’un autre fournisseur relit votre modification dans une nouvelle session. Les relecteurs se relaient, et ceux dont les constats se confirment sont choisis plus souvent.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Gardez le code qui résout le problème et éliminez la complexité inutile.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Un autre agent récupère la tâche et le commit exact avant que le quota ne soit épuisé.
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — L’agent vérifie les hypothèses de votre demande et vous soumet une version plus précise pour approbation.
@@ -54,9 +54,10 @@ Certains skills ont besoin des programmes de Sno Station pour fonctionner. Pour 
 
 Vous continuez à travailler exactement comme avant, avec l'agent de votre choix. Et là :
 
-1. **Une modif est prête, il faut un second regard.** Dites « peer-review this ». Un relecteur de
-   l'autre éditeur la découvre à froid et vous dit ce qui casserait en conditions réelles. L'auteur
-   corrige la cause profonde, tour après tour, jusqu'à ce que la relecture revienne propre.
+1. **Une modif est prête, il faut un second regard.** Dites « peer-review this ». Un relecteur d'un
+   autre éditeur la découvre à froid et vous dit ce qui casserait en conditions réelles. L'auteur
+   corrige la cause profonde, tour après tour, jusqu'à ce que la relecture revienne propre. Si un
+   relecteur n'a plus de quota, le suivant prend le relais de lui-même.
 2. **Une longue tâche tourne, vous allez vous coucher.** Dites « arm rotate-agent ». Si, dans la
    nuit, le quota de l'agent au travail tombe au seuil, il passe la main à un nouvel agent choisi selon la table de routage. La consigne est vérifiée avant que le moindre fichier soit touché.
 3. **Il faut que ce soit fait à une heure précise.** Donnez l'heure : « vérifie le build demain à 9 h »,
@@ -87,7 +88,7 @@ Vous continuez à travailler exactement comme avant, avec l'agent de votre choix
 | « Un sous-agent relecteur a vérifié chaque commit pendant deux semaines. 86 passages, il en a arrêté exactement un. » | Un harness qui se relit lui-même ne trouve rien de réel. Le relecteur est toujours un autre modèle, dans un autre harness, sans rien du chat de l'auteur. | `peer-review` |
 | « Codex ne finit jamais une relecture. » | Des plafonds en dur, écrits dans le skill : 3 tours pour du code, 5 pour un plan, 1 pour des tests, puis il s'arrête et attend un humain. Une exécution qui n'a rien écrit depuis 15 minutes est tuée, considérée comme bloquée. | `peer-review`, `codex-coder`, `heartbeat` |
 | « Codex traite chaque octet comme un criminel. » | Garde-fous spéculatifs, blocages et hashes : c'est la première chose que la relecture supprime. Rien n'entre sans un échec observé qui le réclame. | `less-is-more` |
-| « Quand Claude dit qu'il ne changera pas quelque chose, est-ce que cette raison est stockée quelque part où Codex la lira la prochaine fois ? » | Chaque constat est enregistré une seule fois, avec un statut que seul un humain fixe. Un constat soulevé à nouveau met à jour sa ligne au lieu de revenir comme neuf, et les décisions antérieures sont transmises à la relecture suivante. | registre des constats de `peer-review` |
+| « Quand Claude dit qu'il ne changera pas quelque chose, est-ce que cette raison est stockée quelque part où Codex la lira la prochaine fois ? » | Chaque constat est enregistré une seule fois. L'agent qui l'a vérifié le marque comme réel ou erroné, preuve à l'appui s'il est erroné, et votre décision remplace la sienne. Un constat soulevé à nouveau met à jour sa ligne au lieu de revenir comme neuf, et les décisions antérieures sont transmises à la relecture suivante. | registre des constats de `peer-review` |
 | « Il a dit terminé. Il ne s'est rien passé. » | Une tâche porte une liste écrite de critères de réussite, chacun tranché, réussi ou échoué, par une vraie exécution. Un agent qui dit « terminé », ça ne compte pas. | ordres de mission `pl` |
 | « Demain, il refera la même erreur qu'aujourd'hui. » | Chaque nuit, un modèle distinct lit les sessions de la journée, transforme vos corrections en leçons d'une ligne, et c'est vous qui validez ce qui reste. Le goulot d'étranglement, c'est nous. | Self Learning (skills `R`) |
 | « La moitié de mes sous-agents n'étaient que des one-liners déguisés, avec une fenêtre de contexte toute neuve. » | Les procédures vivent dans des skills, pas dans des sous-agents. Il reste deux agents, l'un pour planifier et exécuter, l'autre pour relire, parce que ce sont ces deux découpages-là qui paient. | tout l'ensemble |
@@ -116,16 +117,32 @@ quand et à qui, et `handoff` a transféré le travail. Chaque relevé de quota,
 la note et les commits sont publiés dans
 [le dossier de preuves de Sno Station](https://github.com/sno-ai/sno-station/tree/main/docs/evidence/rotation-2026-09-18).
 
-## Quatre yeux valent mieux que deux.
+## Trois IA ont lu le même fichier. Une seule a vu le bug.
 
-Demandez à l'un des agents de passer le travail de l'autre en `peer-review`, dans un sens comme
-dans l'autre. Le relecteur part toujours d'une session neuve qui n'a jamais vu la conversation, et
-dès que vous avez deux agents, c'est l'autre qui relit. Une relecture ne trouve pas forcément
-quelque chose. Mais elle continue de dénicher ce que l'auteur ne pouvait pas voir : un agent qui
-se relit garde les mêmes œillères que quand il a écrit le code.
+Nous avons pris un fichier avec un bug que nous avions déjà corrigé, et donné la version cassée à
+trois relecteurs. Claude est revenu avec cinq problèmes. Grok en avait six. Gemini en avait quatre,
+et l'un des quatre était le bug.
+
+Alors `peer-review` ne choisit pas un relecteur une fois pour toutes. Dites « peer-review this » et :
+
+- **Le tour suivant va à un regard neuf.** Un relecteur qui a déjà lu votre modification passe en
+  fin de file, et celui qui ne l'a pas encore vue passe en premier.
+- **Celui qui a raison est choisi plus souvent.** Chaque constat est vérifié, puis marqué comme réel
+  ou erroné. Les relecteurs dont les constats se confirment passent plus souvent en premier. Les
+  autres gardent leur tour, parce que la prochaine fois, ce sera peut-être l'un d'eux.
+- **Plus de quota ? Le suivant s'en charge.** Même chose si un relecteur est déconnecté, se bloque
+  ou répond sans verdict. Un jour, l'un d'eux a répondu d'une seule phrase pour dire qu'il s'y
+  mettait, et cela a été compté comme une relecture propre. Aujourd'hui, c'est une relecture échouée.
+
+Il n'attrape pas tout. En décembre 2026, nous avons essayé cinq de nos anciens bugs de cette façon, celui-ci compris.
+Pour deux d'entre eux, quelqu'un a trouvé ce que nous avions corrigé. Pour les trois autres, personne.
+
+Le relecteur travaille toujours dans une session neuve qui n'a jamais vu la conversation, et il ne
+vient jamais du même éditeur que l'auteur. Un agent qui se relit garde les mêmes œillères que quand
+il a écrit le code.
 
 Un cas que nous avons publié : trois passes d'un même agent ont raté un bug connu de gravité
-élevée, ou l'ont mis de côté, et une seule relecture par l'autre l'a renvoyé en examen. Le
+élevée, ou l'ont mis de côté, et une seule relecture par un agent d'un autre éditeur l'a renvoyé en examen. Le
 dossier est sous
 [cross-vendor-security-audit](#cross-vendor-security-audit--un-audit-de-sécurité-qui-relit-ce-quil-a-écarté).
 
@@ -305,6 +322,10 @@ Pour n'avoir que les 12 skills qui tournent sans Sno Station, installez plutôt 
 - **Chaque constat doit mériter sa place.** Chacun indique comment un vrai utilisateur y arrive,
   ce qui casse, et une tentative honnête de le réfuter. Rien de ce que dit le relecteur n'est
   supprimé ni édulcoré ; un faux positif présumé est étiqueté, pas caché.
+- **Choisit de mieux en mieux.** Le skill retient quels relecteurs ont fait des constats confirmés
+  au cours des 90 derniers jours et leur confie plus de travail. Demandez à votre agent les scores
+  de peer-review pour voir qui a trouvé quoi. Si vous avez écrit votre propre ordre dans la table
+  de routage, il le respecte.
 - **Coupe avant d'ajouter.** Elle liste d'abord ce que la modification a ajouté sans que personne
   n'en ait besoin, et sépare « à corriger maintenant » de « trouvé en passant », pour qu'une
   relecture ne tourne jamais en tas de code neuf.

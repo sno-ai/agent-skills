@@ -26,7 +26,7 @@ Run these in your project folder, or add `-g` to install for every project. `cos
 
 Some skills need Sno Station programs to run. For all skills and their programs, tell your agent `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
-- [`peer-review`](skills/J-peer-review-and-audit/peer-review/) — An AI from another vendor reviews your change in a fresh session.
+- [`peer-review`](skills/J-peer-review-and-audit/peer-review/) — An AI from another vendor reviews your change in a fresh session. Reviewers take turns, and the ones whose findings turn out real get picked more often.
 - [`less-is-more`](skills/J-peer-review-and-audit/less-is-more/) — Keep the code that solves the problem and cut unnecessary complexity.
 - [`rotate-agent`](skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](skills/S-communication-and-handoff/handoff/) — Pass the task and the exact commit to another agent before a usage limit stops the work.
 - [`think-deeper`](skills/T-delegation-and-work-orders/think-deeper/) — Check the assumptions behind your request and propose a more precise version for your approval.
@@ -54,9 +54,10 @@ Some skills need Sno Station programs to run. For all skills and their programs,
 
 You keep working exactly as before, in whichever agent you like. Then:
 
-1. **You finish a change and want it checked.** Say "peer-review this". A reviewer from the other
+1. **You finish a change and want it checked.** Say "peer-review this". A reviewer from another
    vendor reads it cold, reports what would break in real use, and the author fixes the root
-   cause, round after round, until the review comes back clean.
+   cause, round after round, until the review comes back clean. If a reviewer is out of quota,
+   the next one takes over by itself.
 2. **You start a long run before bed.** Say "arm rotate-agent". If the working agent's quota
    drops to the threshold overnight, it hands the task to an available agent in routing-table order,
    with the brief verified before a single file is touched.
@@ -83,11 +84,11 @@ You keep working exactly as before, in whichever agent you like. Then:
 |---|---|---|
 | “Ran out of my 5-hour limit within 30 minutes.” | Stop sending the biggest model to do everything. Opus plans and reviews; Codex writes the code, called as an agent from the same session. When one subscription runs dry, the other picks the task up from the same memory. | `codex-coder`, `sno reach call` |
 | “Lost 10 hours of overnight work to ‘this model is at capacity’.” | At 2% of its quota the working agent writes a handover brief and wakes the selected agent, which continues from the exact commit. You were asleep. | `rotate-agent` |
-| “1,100 files, 30,000 lines. I don't have the token budget to review their PRs.” | Whoever pushes, reviews first: the author runs a review by the other vendor, in a fresh session that never saw the conversation, and fixes what comes back before anyone else looks. | `peer-review` |
+| “1,100 files, 30,000 lines. I don't have the token budget to review their PRs.” | Whoever pushes, reviews first: the author runs a review by another vendor, in a fresh session that never saw the conversation, and fixes what comes back before anyone else looks. | `peer-review` |
 | “A reviewer subagent checked every commit for two weeks. 86 runs, it stopped exactly one.” | A harness reviewing itself finds nothing real. The reviewer is always a different model in a different harness, with none of the author's chat. | `peer-review` |
 | “Codex never finishes a review.” | Hard caps written into the skill: 3 rounds on code, 5 on a plan, 1 on tests, then it stops and waits for a person. A run that has written nothing for 15 minutes is killed as stalled. | `peer-review`, `codex-coder`, `heartbeat` |
 | “Codex treats every byte like a criminal.” | Speculative safeguards, blockers and hashes are the first thing the review deletes. Nothing goes in without an observed failure asking for it. | `less-is-more` |
-| “When Claude says it won't change something, is that reason stored anywhere Codex reads next time?” | Every finding is filed once, with a status only a human sets. A finding raised again updates its row instead of coming back as new, and earlier rulings are handed to the next review. | `peer-review` findings ledger |
+| “When Claude says it won't change something, is that reason stored anywhere Codex reads next time?” | Every finding is filed once. The agent that checked it marks it real or wrong, a wrong one with the evidence, and your ruling replaces the agent's. A finding raised again updates its row instead of coming back as new, and earlier rulings are handed to the next review. | `peer-review` findings ledger |
 | “It said done. Nothing happened.” | A task carries a written list of success checks, each answered pass or fail by a real run. An agent saying “done” counts for nothing. | `pl` work orders |
 | “Tomorrow it makes the same mistake it made today.” | Every night a separate model reads the day's sessions, turns your corrections into one-line lessons, and you approve what stays. The bottleneck is us. | Self Learning (`R` skills) |
 | “Half my subagents were glorified one-liners with a fresh context window.” | Procedures live in skills, not subagents. Two agents remain, for plan and execution, and for review, because those two splits are the ones that pay. | the whole set |
@@ -115,15 +116,30 @@ and to whom, and `handoff` moved the work. Every quota reading, both versions of
 the commits are published in
 [Sno Station's evidence folder](https://github.com/sno-ai/sno-station/tree/main/docs/evidence/rotation-2026-09-18).
 
-## The other one sees what the first one can't.
+## Three AIs read the same file. One of them saw the bug.
 
-Ask either agent to `peer-review` the other's work. The reviewer always works in a fresh session
-that never saw the conversation, and it is a different agent whenever you have two. A review
-does not always find a problem. It keeps finding the ones the author could not see, because an
-agent reviewing itself brings the same habits it wrote the code with.
+We took a file with a bug we had already fixed, and gave the broken version to three reviewers.
+Claude came back with five problems. Grok had six. Gemini had four, and one of the four was the bug.
+
+So `peer-review` doesn't pick one reviewer and stay with it. Say "peer-review this" and:
+
+- **The next round goes to fresh eyes.** A reviewer that has already read your change goes to the
+  back of the line, and one that hasn't seen it comes first.
+- **Whoever is right gets picked more.** Each finding is checked and marked real or wrong. The
+  reviewers whose findings hold up go first more often. The others still get their turns, because
+  next time it may be one of them.
+- **Out of quota? The next one takes it.** Same if a reviewer is signed out, hangs, or answers
+  without a verdict. One reviewer once replied with a single sentence saying it was about to start, and
+  that was counted as a clean review. That is a failed review now.
+
+It doesn't catch everything. We tried five of our own old bugs this way in December 2026, that one included. In two of
+them somebody found what we had fixed. In the other three, nobody did.
+
+The reviewer always works in a fresh session that never saw the conversation, and it is never from
+the author's own vendor. An agent reviewing itself brings the same habits it wrote the code with.
 
 One case we published: three passes by one agent missed a known high-severity bug or set it
-aside, and one reread by the other sent it back. The record is under
+aside, and one reread by an agent from another vendor sent it back. The record is under
 [cross-vendor-security-audit](#cross-vendor-security-audit--a-security-audit-that-rereads-what-it-threw-away).
 
 `catch-report` puts numbers on it: how many problems the second agent caught, next to how many
@@ -290,6 +306,9 @@ For only the 12 skills that run without Sno Station, install `sno-agent-skills-s
 - **Every finding has to earn its place.** Each one states how a real user reaches it, what
   breaks, and an honest attempt to refute it. Nothing the reviewer says is dropped or softened;
   a suspected false positive is labelled, not hidden.
+- **Gets better at choosing.** It remembers whose findings were real over the last 90 days and sends
+  more work to those reviewers. Ask your agent for the peer-review scores to see who caught what. If
+  you wrote an order of your own in the routing table, it keeps yours.
 - **Cuts before it adds.** It lists what the change added that nobody needed, first, and keeps
   "must fix now" apart from "also found", so a review never turns into a pile of new code.
 - **Works on documents too.** Specs, plans and migration manifests get a structured report:

@@ -26,7 +26,7 @@ Führ die Befehle in deinem Projektordner aus, oder häng `-g` an, um für alle 
 
 Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programmen sag deinem Agenten `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Eine KI eines anderen Anbieters prüft deine Änderung in einer neuen Sitzung.
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Eine KI eines anderen Anbieters prüft deine Änderung in einer neuen Sitzung. Die Reviewer wechseln sich ab, und wessen Befunde sich bestätigen, der kommt öfter dran.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Behalte den Code, der das Problem löst, und streiche unnötige Komplexität.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Ein anderer Agent übernimmt die Aufgabe am genauen Commit, bevor das Kontingent aufgebraucht ist.
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Der Agent prüft die Annahmen hinter deiner Anfrage und legt dir eine präzisere Fassung zur Freigabe vor.
@@ -55,9 +55,9 @@ Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programm
 Du arbeitest weiter wie bisher, mit dem Agenten deiner Wahl. Und dann:
 
 1. **Änderung fertig, jetzt soll jemand drüberschauen.** Sag „peer-review this“. Ein Reviewer
-   vom jeweils anderen Anbieter liest sie kalt, ohne Vorgeschichte, und sagt dir, was im echten
+   von einem anderen Anbieter liest sie kalt, ohne Vorgeschichte, und sagt dir, was im echten
    Einsatz brechen würde. Der Autor behebt die Ursache, Runde für Runde, bis das Review sauber
-   zurückkommt.
+   zurückkommt. Hat ein Reviewer kein Kontingent mehr, übernimmt von selbst der nächste.
 2. **Langer Lauf, und du gehst ins Bett.** Sag „arm rotate-agent“. Fällt das Kontingent des
    arbeitenden Agenten über Nacht auf den Schwellenwert, geht die Aufgabe an einen frischen
    Agenten aus der Routing-Tabelle. Das Briefing wird geprüft, bevor auch nur eine Datei angefasst
@@ -90,7 +90,7 @@ Du arbeitest weiter wie bisher, mit dem Agenten deiner Wahl. Und dann:
 | „Ein Reviewer-Subagent hat zwei Wochen lang jeden Commit geprüft. 86 Läufe, genau einen hat er aufgehalten.“ | Ein Harness, der sich selbst prüft, findet nichts Echtes. Der Reviewer ist immer ein anderes Modell in einem anderen Harness, ohne den Chat des Autors. | `peer-review` |
 | „Codex wird mit einem Review nie fertig.“ | Harte Obergrenzen, direkt im Skill: 3 Runden für Code, 5 für einen Plan, 1 für Tests, dann ist Schluss und er wartet auf einen Menschen. Ein Lauf, der 15 Minuten lang nichts geschrieben hat, wird als hängend beendet. | `peer-review`, `codex-coder`, `heartbeat` |
 | „Codex behandelt jedes Byte wie einen Schwerverbrecher.“ | Spekulative Schutzmechanismen, Blocker und Hashes sind das Erste, was das Review streicht. Nichts kommt rein, ohne dass ein beobachteter Fehler danach verlangt. | `less-is-more` |
-| „Wenn Claude sagt, dass es etwas nicht ändert: Wird dieser Grund irgendwo gespeichert, wo Codex ihn beim nächsten Mal liest?“ | Jeder Befund wird genau einmal abgelegt, mit einem Status, den nur ein Mensch setzt. Taucht ein Befund erneut auf, wird seine Zeile aktualisiert, statt dass er als neu zurückkommt, und frühere Entscheidungen gehen ans nächste Review mit. | `peer-review`-Befundregister |
+| „Wenn Claude sagt, dass es etwas nicht ändert: Wird dieser Grund irgendwo gespeichert, wo Codex ihn beim nächsten Mal liest?“ | Jeder Befund wird genau einmal abgelegt. Der Agent, der ihn geprüft hat, markiert ihn als echt oder falsch, einen falschen mit Beleg, und deine Entscheidung ersetzt die des Agenten. Taucht ein Befund erneut auf, wird seine Zeile aktualisiert, statt dass er als neu zurückkommt, und frühere Entscheidungen gehen ans nächste Review mit. | `peer-review`-Befundregister |
 | „Es hat ‚fertig‘ gesagt. Passiert ist nichts.“ | Eine Aufgabe trägt eine schriftliche Liste von Erfolgsprüfungen, jede durch einen echten Lauf mit bestanden oder nicht bestanden beantwortet. Ein „fertig“ vom Agenten zählt null. | `pl`-Arbeitsaufträge |
 | „Morgen macht er denselben Fehler wie heute.“ | Jede Nacht liest ein separates Modell die Sitzungen des Tages, macht aus deinen Korrekturen einzeilige Lektionen, und du gibst frei, was bleibt. Der Engpass sind wir. | Self Learning (`R`-Skills) |
 | „Die Hälfte meiner Subagenten waren aufgeblasene Einzeiler mit frischem Kontextfenster.“ | Abläufe gehören in Skills, nicht in Subagenten. Zwei Agenten bleiben, einmal für Planung und Ausführung und einmal fürs Review, weil sich genau diese zwei Aufteilungen auszahlen. | das ganze Set |
@@ -119,16 +119,32 @@ Kontingent, ohne etwas davon zu verbrauchen, `heartbeat` nahm alle fünf Minuten
 Kontingent-Messwert, beide Fassungen der Notiz und die Commits liegen öffentlich im
 [Evidence-Ordner von Sno Station](https://github.com/sno-ai/sno-station/tree/main/docs/evidence/rotation-2026-09-18).
 
-## Vier Augen sehen mehr als zwei.
+## Drei KIs haben dieselbe Datei gelesen. Eine hat den Bug gesehen.
 
-Lass den einen Agenten die Arbeit des anderen per `peer-review` prüfen, egal in welche Richtung.
-Der Reviewer sitzt immer in einer frischen Sitzung, die das Gespräch nie gesehen hat, und sobald
-du zwei Agenten hast, ist es der andere. Nicht jedes Review findet etwas. Aber es findet immer
-wieder genau das, was der Autor nicht sehen konnte. Wer sich selbst prüft, schaut eben mit
-denselben Gewohnheiten drauf, mit denen er den Code geschrieben hat.
+Wir haben eine Datei mit einem Bug genommen, den wir schon behoben hatten, und die kaputte Fassung
+drei Reviewern gegeben. Claude kam mit fünf Problemen zurück, Grok mit sechs. Gemini hatte vier, und
+eines davon war der Bug.
+
+Deshalb legt sich `peer-review` nicht auf einen Reviewer fest. Sag „peer-review this“, und dann gilt:
+
+- **Die nächste Runde geht an frische Augen.** Wer deine Änderung schon gelesen hat, stellt sich
+  hinten an. Wer sie noch nicht kennt, kommt zuerst dran.
+- **Wer recht hat, kommt öfter dran.** Jeder Befund wird geprüft und als echt oder falsch markiert.
+  Reviewer, deren Befunde standhalten, sind öfter als Erste an der Reihe. Die anderen kommen
+  trotzdem dran, denn beim nächsten Mal sieht den Bug vielleicht einer von ihnen.
+- **Kontingent leer? Dann übernimmt der Nächste.** Genauso, wenn ein Reviewer nicht angemeldet ist,
+  hängen bleibt oder ohne Urteil antwortet. Einmal schrieb einer nur einen einzigen Satz, dass er
+  jetzt anfange, und das zählte als sauberes Review. Heute gilt so etwas als gescheitertes Review.
+
+Alles findet es nicht. Im Dezember 2026 haben wir das mit fünf unserer eigenen alten Bugs
+ausprobiert, dieser war einer davon. Bei zweien hat jemand gefunden, was wir behoben hatten. Bei den anderen dreien niemand.
+
+Der Reviewer sitzt immer in einer frischen Sitzung, die das Gespräch nie gesehen hat, und kommt nie
+vom selben Anbieter wie der Autor. Wer sich selbst prüft, schaut mit denselben Gewohnheiten drauf,
+mit denen er den Code geschrieben hat.
 
 Ein Fall, den wir veröffentlicht haben: Drei Durchgänge eines Agenten haben einen bekannten Bug
-hoher Schwere übersehen oder beiseitegelegt, ein einziges Nachlesen durch den anderen schickte
+hoher Schwere übersehen oder beiseitegelegt, ein einziges Nachlesen durch einen Agenten eines anderen Anbieters schickte
 ihn zurück. Die Aufzeichnung steht unter
 [cross-vendor-security-audit](#cross-vendor-security-audit--ein-security-audit-das-noch-mal-liest-was-es-aussortiert-hat).
 
@@ -310,6 +326,10 @@ Willst du nur die 12 Skills, die ohne Sno Station laufen, nimm stattdessen `sno-
   dorthin kommt, was kaputtgeht, und ein ehrlicher Versuch, ihn zu widerlegen. Nichts, was der
   Reviewer sagt, wird gestrichen oder weichgespült; ein vermuteter Fehlalarm wird markiert, nicht
   versteckt.
+- **Wählt mit der Zeit besser aus.** Es merkt sich, wessen Befunde in den letzten 90 Tagen echt
+  waren, und gibt diesen Reviewern mehr Arbeit. Frag deinen Agenten nach den Peer-Review-Werten,
+  dann siehst du, wer was gefunden hat. Hast du in der Routing-Tabelle eine eigene Reihenfolge
+  festgelegt, bleibt es bei deiner.
 - **Streicht, bevor es ergänzt.** Zuerst listet es auf, was die Änderung hinzugefügt hat, ohne
   dass es jemand brauchte, und hält „muss jetzt behoben werden“ getrennt von „außerdem gefunden“.
   So wird aus einem Review nie ein Haufen neuer Code.

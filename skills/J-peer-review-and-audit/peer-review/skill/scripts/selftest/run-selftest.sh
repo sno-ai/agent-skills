@@ -633,6 +633,17 @@ case_rounds() {
 }
 check "round counter reads completed reviews only (2 done -> next is round 3)" case_rounds
 
+case_failed_not_a_round() { # a reviewer that never answered used up no review
+    ledger="$ROOT/ledger-failed-rounds.jsonl"; : > "$ledger"
+    local i test_file="$ROOT/failed-first.test.ts"
+    printf 'it("x", () => {});\n' > "$test_file"
+    for i in 1 2 3; do STUB_MODE=fail KEEP=1 run_review "$TARGET" || true; done
+    STUB_MODE=ok KEEP=1 run_review "$TARGET" || return 1
+    STUB_MODE=fail KEEP=1 run_review "$test_file" || true
+    STUB_MODE=ok KEEP=1 run_review "$test_file"
+}
+check "failed runs do not use up the review cap" case_failed_not_a_round
+
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {
     ledger="$ROOT/ledger-cap.jsonl"; : > "$ledger"

@@ -436,8 +436,7 @@ within_cap_window() {
 #                  no reviewer from another vendor, author's model unknown.
 #                  No `outcome` key.
 #   event=end      the review finished, well or badly. Carries `outcome`.
-# Only `end` lines carry `outcome`, which is
-# what the round counter above keys on.
+# Only `end` lines carry `outcome`; the round counter keys on `"outcome":"success"`.
 # ---------------------------------------------------------------------------
 LEDGER_TERMINAL_WRITTEN=0
 LAST_FAILURE_KIND=""
@@ -500,13 +499,10 @@ record_refused() { # $1 = reason tag, $2 = human detail
         "$(json_str "$REVIEW_KIND")" "${ROUND_N:-0}" "$REVIEW_CAP" "$N" "$(json_arr "${FILES[@]}")" \
         "$(json_str "$1")" "$(json_str "$2")")"
 }
-# Round counting must see COMPLETED reviews only. Each invocation now writes a
-# `start` line as well as an end line, and a refused invocation writes a
-# `refused` line — counting raw scope hits would make every round count double
-# and trip the cap during what is really round 2. Only end lines carry an
-# `outcome` key, so `"outcome":"` counts completed reviews.
+# Round counting must see COMPLETED reviews only: `"outcome":"success"`. A start or
+# refused line is not a review, and neither is a run that failed or was interrupted.
 PRIOR_ROUNDS=$( { grep -F "\"scope\":\"${SCOPE_ID}\"" "$STATS_FILE" 2>/dev/null || true; } \
-    | grep -F '"outcome":"' | within_cap_window | grep -c . || true )
+    | grep -F '"outcome":"success"' | within_cap_window | grep -c . || true )
 ROUND_N=$(( PRIOR_ROUNDS + 1 ))
 if (( ROUND_N > REVIEW_CAP )) && [[ -z "${REVIEW_CAP_OVERRIDE:-}" ]]; then
     log "[run-adversarial-review] HARD CAP: scope ${SCOPE_ID} already reviewed ${PRIOR_ROUNDS}x (cap ${REVIEW_CAP} for ${REVIEW_KIND})."
@@ -527,7 +523,7 @@ fi
 # override reason is supplied through REVIEW_CAP_OVERRIDE.
 if [[ "$REVIEW_KIND" == "plan" || "$REVIEW_KIND" == "spec" || "$REVIEW_KIND" == "doc" ]] && [[ -z "${REVIEW_CAP_OVERRIDE:-}" ]]; then
     plan_kinds=$( { grep -E '"kind":"(plan|spec|doc)"' "$STATS_FILE" 2>/dev/null || true; } \
-        | grep -F '"outcome":"' | within_cap_window || true )
+        | grep -F '"outcome":"success"' | within_cap_window || true )
 
     if [[ "$REVIEW_JOURNEY" != "adhoc" ]]; then
         journey_seen=$(printf '%s\n' "$plan_kinds" \
@@ -564,7 +560,7 @@ if [[ "$REVIEW_KIND" == "test" && -z "${REVIEW_CAP_OVERRIDE:-}" ]]; then
     already=()
     for f in "${FILES[@]}"; do
         seen=$( { grep -F "\"kind\":\"test\"" "$STATS_FILE" 2>/dev/null || true; } \
-            | grep -F '"outcome":"' | grep -F "$(json_str "$f")" | within_cap_window \
+            | grep -F '"outcome":"success"' | grep -F "$(json_str "$f")" | within_cap_window \
             | grep -c . || true )
         (( seen > 0 )) && already+=("$f")
     done
@@ -599,8 +595,8 @@ fi
 record_stats() { # $1=outcome $2=report-file(optional)
     local outcome="$1" report="${2:-}" dur verdict="" nFix="" nDebt="" nCtx="" nH="" nM=""
         # Written-once: the interrupt handler and the four success/failure paths can
-    # both reach here, and a second end line would inflate the round counter that
-    # keys on `"outcome":"` and trip the hard cap a round early.
+    # both reach here, and a second end line would inflate the round counter and
+    # trip the hard cap a round early.
     [[ "$LEDGER_TERMINAL_WRITTEN" -eq 1 ]] && return 0
     LEDGER_TERMINAL_WRITTEN=1
     dur=$(( $(date +%s) - REVIEW_START_EPOCH ))

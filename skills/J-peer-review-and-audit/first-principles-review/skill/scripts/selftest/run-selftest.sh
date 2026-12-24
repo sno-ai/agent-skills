@@ -70,6 +70,7 @@ write("unresolved-recommendation.md", source.replace('"recommendation":"Use prio
 write("malformed-json.md", source.replace('{"true_problem"', '{"true_problem":,'))
 write("question-in-report.md", source.replace("high priority.\n\n## PRD Handoff", "high priority?\n\n## PRD Handoff"))
 write("accept-url-with-query.txt", source.replace("high priority.\n\n## PRD Handoff", "high priority. See https://example.com/doc?page=2 for detail.\n\n## PRD Handoff"))
+write("accept-subheading.txt", source.replace("## Primary Recommendation", "### Alternatives not pursued\n\nA second queue.\n\n## Primary Recommendation", 1))
 write("zero-handoff.md", source.replace('{"true_problem"', '{}\n<!-- discarded {"true_problem"'))
 write("zero-work.md", source.replace("| `fixtures/target-prd.md:1-12` | The proposal assumes a queue and a universal ten-second target. | verified |", "No research was performed.").replace("| Ten seconds is required for every event | unproven | inversion | falsified for low-priority events |", "No premises were challenged."))
 write("empty-premises.md", source.replace('"premises":[{', '"premises":[],"discarded":[{', 1))
@@ -79,6 +80,7 @@ write("non-split-outcomes.md", source.replace('"split_outcomes":[]', '"split_out
 write("multiple-handoff.md", source + "\n```json\n{}\n```\n")
 PY
   expect_success "URL with query string" python3 "$validator" "$temporary/accept-url-with-query.txt"
+  expect_success "subheading that starts with a section name" python3 "$validator" "$temporary/accept-subheading.txt"
   for report in "$temporary"/*.md; do
     expect_failure "$(basename "$report")" python3 "$validator" "$report"
   done

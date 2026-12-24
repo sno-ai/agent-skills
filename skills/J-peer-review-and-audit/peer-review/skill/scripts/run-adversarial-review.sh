@@ -611,7 +611,8 @@ record_stats() { # $1=outcome $2=report-file(optional)
     LEDGER_TERMINAL_WRITTEN=1
     dur=$(( $(date +%s) - REVIEW_START_EPOCH ))
     if [[ -n "$report" && -r "$report" ]]; then
-        verdict="$(grep -m1 -oE "$VERDICT_RE" "$report" | grep -oE '(approve|needs-attention)$')"
+        # A merged report has one verdict per wave; one needs-attention decides.
+        verdict="$(grep -oE "$VERDICT_RE" "$report" | grep -oE '(approve|needs-attention)$' | sort | tail -n 1)"
         nFix=$(grep -cE '\[fix-now\]' "$report" || true)
         nDebt=$(grep -cE '\[debt\]' "$report" || true)
         nCtx=$(grep -cE '\[out-of-context\]' "$report" || true)

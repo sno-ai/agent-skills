@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
         *) shift ;;
     esac
 done
-cat >/dev/null   # drain the piped prompt so the wrapper never blocks on write
+prompt=$(cat)   # drain the piped prompt so the wrapper never blocks on write
 case "${STUB_MODE:-ok}" in
     ok)    [[ -n "$out" ]] && printf 'Verdict: approve\n\nFindings:\n- [high] [fix-now] stub finding (src/stub.ts:1-2, confidence 0.90)\n' > "$out"; exit 0 ;;
     clean) [[ -n "$out" ]] && printf 'Verdict: approve\n\nFindings: none\n' > "$out"; exit 0 ;;
@@ -60,6 +60,7 @@ case "${STUB_MODE:-ok}" in
     chatty) printf 'I will review the inlined file from its ordinary paths first.\n' > "$out"; exit 0 ;;
     empty) [[ -n "$out" ]] && : > "$out"; exit 0 ;;          # clean exit, nothing written
     fail)  printf '%s\n' 'hook: SessionStart' "ERROR: You've hit your \"usage\" limit" >&2; exit 3 ;;
+    split) [[ "$prompt" == *'This is wave 2/2'* ]] && v=needs-attention || v=approve; printf 'Verdict: %s\n' "$v" > "$out"; exit 0 ;;
     hang)  sleep 300 ;;                                       # never writes, never exits
 esac
 STUB
@@ -665,6 +666,12 @@ case_two_projects() { # one relative path, two projects: each has its own cap
     ! ( cd "$ROOT/two" && STUB_MODE=ok KEEP=1 run_review ./test_app.py )
 }
 check "the same relative path in two projects does not share a cap" case_two_projects
+
+case_wave_verdict() {
+    STUB_MODE=split MAX_FILES_PER_WAVE=1 run_review "$TARGET" "$PROMPT" || return 1
+    has '"outcome":"success".*"verdict":"needs-attention"'
+}
+check "one wave that needs attention decides the recorded verdict" case_wave_verdict
 
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {

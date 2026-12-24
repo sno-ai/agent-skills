@@ -12,7 +12,8 @@
 #                                        then replace the prerelease with the stable release <tag> on main, same archive
 #
 # `sno setup` installs the latest stable release unless --skills-version names another, so a prerelease reaches only
-# the machine that asks for it by tag. Exit: 0 done · 1 a step failed · 2 bad usage. Needs git, jq, gh, python3.
+# the machine that asks for it by tag. The release page opens with the version's section of CHANGELOG.md.
+# Exit: 0 done · 1 a step failed · 2 bad usage. Needs git, jq, gh, python3.
 set -Eeuo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -21,13 +22,17 @@ readonly MANIFESTS=(.codex-plugin/plugin.json plugins/sno-agent-skills-standalon
   plugins/sno-agent-skills-standalone/.codex-plugin/plugin.json)
 log() { printf 'release: %s\n' "$*" >&2; }
 die() { log "$*"; exit 1; }
-usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 for program in git jq gh python3; do command -v "$program" >/dev/null || die "$program is not installed"; done
 cd "$repo"
 
-# shellcheck disable=SC2016  # the backticks are Markdown, not command substitution
+# The page opens with this version's section of CHANGELOG.md.
 notes() {
-  printf '# Sno Agent Skills %s\n\nThe team skills your agents share: peer review, handoff, delegation, reporting and learning from mistakes. Install them with `npx -y skills add sno-ai/agent-skills -y`, or together with Sno Station and the programs they call: `curl -fsSL https://sno.ai/install/skills | sh`.\n\nAlready installed? Run `sno update`.\n' "$1"
+  local new
+  new="$(awk -v heading="## $1" '/^## / { on = ($0 == heading); next } on' CHANGELOG.md)"
+  [[ -n "$new" ]] || log "CHANGELOG.md has no section '## $1', so the release page will not say what is new"
+  # shellcheck disable=SC2016  # the backticks are Markdown, not command substitution
+  printf '# Sno Agent Skills %s\n%s\n\n### Install or update\n\nAlready installed? Run `sno update`.\n\nNew here? Install the skills with `npx -y skills add sno-ai/agent-skills -y`, or together with Sno Station and the programs they call: `curl -fsSL https://sno.ai/install/skills | sh`.\n' "$1" "$new"
 }
 
 case "${1:-}" in

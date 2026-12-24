@@ -407,8 +407,8 @@ codex plugin add sno-agent-skills@sno-ai
 - **卡住會被抓到：** 執行期間 Claude Code 會持續收到進度，15 分鐘沒寫出任何東西的執行會被砍掉，
   並重新啟動一次。
 
-*適用時機：* 程式寫到一半 Claude 額度用完，或想讓 Codex 寫 Claude 規劃好的東西。Claude Code 這端
-需要 Sno Station 的 `heartbeat`。
+*適用時機：* 程式寫到一半 Claude 額度用完，或想讓 Codex 寫 Claude 規劃好的東西。沒有 Sno Station
+也能用；執行期間的進度由 Sno Station 的 `heartbeat` 送來。
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/)、[ts-coder](../../skills/M-build-and-rollout/ts-coder/)、[python-coder](../../skills/M-build-and-rollout/python-coder/)、[rust-coder](../../skills/M-build-and-rollout/rust-coder/) — 寫出來的程式碼，跟 repo 原本的一個樣
 

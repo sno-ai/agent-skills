@@ -337,7 +337,7 @@ codex plugin add sno-agent-skills@sno-ai
 - **替你选语言：** 根据任务涉及的文件选 Shell、TypeScript、Python 或 Rust；你装了自己的语言技能，就用你的。
 - **卡住的运行跑不掉：** 运行期间 Claude Code 会收到进度；15 分钟一个字都没写的运行会被杀掉，再重启一次。
 
-*什么时候用：* 代码写到一半 Claude 额度用完了，或者你想让 Codex 去写 Claude 规划好的东西。在 Claude Code 这一侧需要 Sno Station 的 `heartbeat`。
+*什么时候用：* 代码写到一半 Claude 额度用完了，或者你想让 Codex 去写 Claude 规划好的东西。没有 Sno Station 也能用；运行期间的进度由 Sno Station 的 `heartbeat` 送来。
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — 写出来的代码，跟仓库是一个味儿
 

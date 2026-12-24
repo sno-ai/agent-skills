@@ -455,7 +455,8 @@ TypeScript, Python, Rust로 씁니다.
   쓰지 않은 실행은 종료한 뒤 한 번 더 시작합니다.
 
 *이럴 때:* 코딩이 절반쯤 왔는데 Claude 사용량이 바닥났을 때, 혹은 Claude가 세운 계획을 Codex가 짜게
-하고 싶을 때. Claude Code 쪽에는 Sno Station의 `heartbeat`가 필요합니다.
+하고 싶을 때. Sno Station 없이도 돌아갑니다. 실행 중 진행 상황 보고는 Sno Station의
+`heartbeat`가 맡습니다.
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — 들어갈 저장소에 딱 맞는 코드
 

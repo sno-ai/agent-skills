@@ -457,7 +457,8 @@ Sno Station は不要です。
   強制終了して、もう一度だけ起動し直します。
 
 *こんなときに：* コーディングの途中で Claude のクォータが切れたとき。Claude が立てた計画を Codex に
-書かせたいとき。Claude Code 側では Sno Station の `heartbeat` が必要です。
+書かせたいとき。Sno Station がなくても動きます。実行中の進捗報告は Sno Station の
+`heartbeat` が届けます。
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/)、[ts-coder](../../skills/M-build-and-rollout/ts-coder/)、[python-coder](../../skills/M-build-and-rollout/python-coder/)、[rust-coder](../../skills/M-build-and-rollout/rust-coder/) — 着地先のリポジトリになじむコード
 

@@ -462,7 +462,8 @@ not start.
   run that has written nothing for 15 minutes is killed and started once more.
 
 *Use it when:* your Claude quota runs out halfway through the coding, or you want Codex to
-write what Claude planned. On the Claude Code side it needs Sno Station's `heartbeat`.
+write what Claude planned. It runs without Sno Station too; the progress
+reports while it works come from Sno Station's `heartbeat`.
 
 #### [shellscript-coder](skills/M-build-and-rollout/shellscript-coder/), [ts-coder](skills/M-build-and-rollout/ts-coder/), [python-coder](skills/M-build-and-rollout/python-coder/), [rust-coder](skills/M-build-and-rollout/rust-coder/) — code that fits the repo it lands in
 

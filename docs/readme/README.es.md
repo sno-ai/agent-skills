@@ -488,7 +488,8 @@ ejecución larga no arranca.
   una vez más.
 
 *Úsala cuando:* se te acaba la cuota de Claude a mitad de la programación, o quieres que Codex
-escriba lo que Claude planificó. Del lado de Claude Code necesita `heartbeat` de Sno Station.
+escriba lo que Claude planificó. Funciona también sin Sno Station; los avisos de
+progreso durante la ejecución vienen de `heartbeat`, de Sno Station.
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — código que encaja en el repo donde aterriza
 

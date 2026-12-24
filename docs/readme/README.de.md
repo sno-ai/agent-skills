@@ -494,7 +494,8 @@ nicht starten will.
   gestartet.
 
 *Nimm es, wenn:* dir mitten im Coden das Claude-Kontingent ausgeht oder Codex schreiben soll, was
-Claude geplant hat. Auf der Claude-Code-Seite braucht es `heartbeat` von Sno Station.
+Claude geplant hat. Es läuft auch ohne Sno Station; die Fortschrittsmeldungen
+während des Laufs kommen von `heartbeat` aus Sno Station.
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — Code, der ins Repo passt, in dem er landet
 

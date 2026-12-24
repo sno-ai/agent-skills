@@ -482,7 +482,8 @@ codex plugin add sno-agent-skills@sno-ai
   прогрессе, а прогон, который 15 минут ничего не пишет, убивается и запускается ещё один раз.
 
 *Когда брать:* квота Claude кончилась на середине кодинга или вы хотите, чтобы Codex написал то, что
-спланировал Claude. На стороне Claude Code нужен `heartbeat` из Sno Station.
+спланировал Claude. Работает и без Sno Station; сообщения о ходе прогона
+присылает `heartbeat` из Sno Station.
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — код, который вписывается в свой репозиторий
 

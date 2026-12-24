@@ -491,7 +491,8 @@ une longue exécution refuse de démarrer.
   l'exécution, et une exécution qui n'a rien écrit depuis 15 minutes est tuée puis relancée une fois.
 
 *À utiliser quand :* votre quota Claude s'épuise en plein codage, ou quand vous voulez que Codex
-écrive ce que Claude a planifié. Côté Claude Code, il a besoin du `heartbeat` de Sno Station.
+écrive ce que Claude a planifié. Il fonctionne aussi sans Sno Station ; les nouvelles de
+l'avancement pendant l'exécution viennent du `heartbeat` de Sno Station.
 
 #### [shellscript-coder](../../skills/M-build-and-rollout/shellscript-coder/), [ts-coder](../../skills/M-build-and-rollout/ts-coder/), [python-coder](../../skills/M-build-and-rollout/python-coder/), [rust-coder](../../skills/M-build-and-rollout/rust-coder/) — du code qui colle au dépôt où il atterrit
 

@@ -199,19 +199,17 @@ for flag in --repo --commit --fence; do
     fi
 done
 
-if command -v git >/dev/null; then
-    fence_repo="$test_dir/fence repo"
-    mkdir -p "$fence_repo/docs"
-    git -C "$fence_repo" init -q
-    printf 'x\n' >"$fence_repo/docs/résumé.md"
-    printf 'docs/\n' >"$test_dir/docs.fence"
-    git -C "$fence_repo" add docs
-    git -C "$fence_repo" -c user.name=t -c user.email=t@example.com commit -qm docs
-    if ! bash "$selftest_dir/../fence-check.sh" --repo "$fence_repo" --commit HEAD --fence "$test_dir/docs.fence" >"$test_dir/stdout"; then
-        printf 'fence-check.sh: a non-ASCII file inside the fence was reported as outside it\n' >&2
-        cat -- "$test_dir/stdout" >&2
-        exit 1
-    fi
+fence_repo="$test_dir/fence repo"
+mkdir -p "$fence_repo/docs"
+git -C "$fence_repo" init -q
+printf 'x\n' >"$fence_repo/docs/résumé.md"
+printf 'docs/\n' >"$test_dir/docs.fence"
+git -C "$fence_repo" add docs
+git -C "$fence_repo" -c user.name=t -c user.email=t@example.com commit -qm docs
+if ! bash "$selftest_dir/../fence-check.sh" --repo "$fence_repo" --commit HEAD --fence "$test_dir/docs.fence" >"$test_dir/stdout"; then
+    printf 'fence-check.sh: a non-ASCII file inside the fence was reported as outside it\n' >&2
+    cat -- "$test_dir/stdout" >&2
+    exit 1
 fi
 
 status=0

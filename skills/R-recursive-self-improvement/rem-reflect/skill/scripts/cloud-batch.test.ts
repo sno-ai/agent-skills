@@ -8,6 +8,7 @@ import { chunkRendering } from './chunk.ts';
 import { appendLedger } from './ledger.ts';
 import type { Trace, StoredRecord } from './harvest.ts';
 import { renderTrace, loadRenderBudgets } from './render.ts';
+import { writeJson } from './store.ts';
 import { fixtureConfig, makeStore, tmp, writeInstalledSkill } from './test-helpers.ts';
 import { fileURLToPath } from 'node:url';
 
@@ -179,4 +180,36 @@ test('the upload carries the code-computed verdicts of a real session beside its
   assert.deepEqual(session.external_verdicts.map(item => [item.line, item.kind, item.passed]), [[184, 'test', false], [202, 'test', true]]);
   assert.match(session.external_verdicts[1].command, /npx vitest run/);
   assert.equal(session.calls.length, 2);
+});
+
+test('a saved request too large for the cloud goes out as several runs, without the sessions already answered', t => {
+  // A 145 MB night, sent as one upload, took the cloud's database down.
+  const store = makeStore(fixtureConfig());
+  const bin = tmp('sno-bin');
+  const capture = join(bin, 'sent.jsonl');
+  writeFileSync(join(bin, 'sno'), [
+    '#!/usr/bin/env node',
+    "const fs = require('node:fs'); const raw = fs.readFileSync(0, 'utf8'); const batch = JSON.parse(raw);",
+    `fs.appendFileSync(${JSON.stringify(capture)}, JSON.stringify({ bytes: Buffer.byteLength(raw), run_id: batch.run_id, history: 'history' in batch,`,
+    "  halves: batch.halves.map(half => [half.harness, half.sessions.map(row => row.session_id)]), shown: batch.usage_shown.map(row => row.session_id), skills: batch.catalogue.length }) + '\\n');",
+    "console.log(JSON.stringify({schema_version:1,run_id:batch.run_id,history_acknowledged:true,history_links:[],halves:[]}));",
+  ].join('\n') + '\n');
+  chmodSync(join(bin, 'sno'), 0o755);
+  const oldPath = process.env.PATH;
+  process.env.PATH = `${bin}:${oldPath ?? ''}`;
+  t.after(() => { if (oldPath === undefined) delete process.env.PATH; else process.env.PATH = oldPath; });
+  const session = (id: string): object => ({ session_id: id, version: 1, chunks: [{ text: '记'.repeat(3_500_000) }] });
+  writeJson(join(store, 'staging', '20261215-0337', 'cloud-request.json'), { schema_version: 1, run_id: '20261215-0337', catalogue: [{ name: 'heartbeat' }],
+    halves: [{ harness: 'claude-code', sessions: ['answered', 'a', 'b'].map(session) }, { harness: 'codex', sessions: ['c', 'd'].map(session) }],
+    usage_reads: [], usage_shown: ['a', 'd'].map(id => ({ session_id: id, lesson_ids: ['L'] })), outcome_summary: {}, history: { pages: [] } });
+  const answered = new Set(['claude-code/answered/1']);
+  sendCloudBatch(store, undefined, undefined, answered);
+  sendCloudBatch(store, undefined, undefined, answered);
+  assert.throws(() => sendCloudBatch(store, undefined, undefined, answered), /nothing to send/);
+  const sent = readFileSync(capture, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(sent.map(({ bytes, ...row }) => row), [
+    { run_id: '20261215-0337-part1', history: true, halves: [['claude-code', ['a', 'b']]], shown: ['a'], skills: 1 },
+    { run_id: '20261215-0337-part2', history: false, halves: [['codex', ['c', 'd']]], shown: ['d'], skills: 1 },
+  ]);
+  assert.ok(sent.every(row => row.bytes <= 25_000_000), JSON.stringify(sent.map(row => row.bytes)));
 });

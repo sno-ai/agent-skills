@@ -121,8 +121,8 @@ sno project status --json
 sno usage --json
 ```
 
-`doctor` exits 0 on warnings. Read the rows whose result is `failed` or `missing` and relay
-each with its fix. If `usage` says the machine is not registered, tell the owner and offer
+`doctor` exits 0 on warnings. Read the rows whose result is `fail`, `failed` or `missing`
+and relay each with its fix. If `usage` says the machine is not registered, tell the owner and offer
 `sno account register`.
 
 ### Update

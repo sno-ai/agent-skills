@@ -90,6 +90,8 @@ for typed, runs in re.findall(r"typing (sno [a-z -]+?) runs (sno [a-z -]+?)\.", 
                           stdin=subprocess.DEVNULL)
     if f"Usage: {runs} " not in done.stdout:
         problems.append(f"the text says `{typed}` runs `{runs}`, and it does not")
+if "result is `fail`, `failed` or `missing`" not in text:
+    problems.append("sno doctor marks a broken skill, hook or Reach row `fail` and a broken product row `failed`; name both")
 if checked == 0:
     problems.append("no command block was checked")
 if problems:

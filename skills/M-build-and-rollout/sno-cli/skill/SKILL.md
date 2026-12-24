@@ -149,11 +149,12 @@ later message. If there is no later message, your answer is the plan and the que
 ### Local REM jobs
 
 ```text
-sno station rem-start --type noop --scope persona:demo
+sno station rem-start --scope persona:demo
 sno station rem-status --wait --timeout 60
 ```
 
-`rem-status` without an id reads the most recent job started on this machine.
+`rem-start` runs the daily cleanup of the whole memory store now; `--scope` is only a name recorded with the
+job. It needs a `sno` newer than 1.7.0, which refuses it with `invalid_request`. `rem-status` without an id reads the most recent job started on this machine.
 
 ## Owner-only actions
 

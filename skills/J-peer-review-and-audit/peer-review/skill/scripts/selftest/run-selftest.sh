@@ -687,6 +687,15 @@ case_latin1_target() {
 }
 check "a target that is not UTF-8 reaches the reviewer as valid UTF-8" case_latin1_target
 
+case_foreign_slots() { # /tmp/codex-review-slots made by another account
+    local rc=0
+    mkdir "$TMPDIR/codex-review-slots" && chmod 555 "$TMPDIR/codex-review-slots" || return 1
+    STUB_MODE=ok run_review "$TARGET" || rc=$?
+    rmdir "$TMPDIR/codex-review-slots"
+    [[ "$rc" -eq 0 ]]
+}
+check "a slot folder another account made does not block every review" case_foreign_slots
+
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {
     ledger="$ROOT/ledger-cap.jsonl"; : > "$ledger"

@@ -790,7 +790,8 @@ PICK_JSON=$(jq '.candidates += .unread' <<< "$PICK_JSON")
 # records its owner's pid and any slot whose owner is gone is reclaimed on the
 # next scan. That keeps a crashed run from permanently burning a slot.
 # ---------------------------------------------------------------------------
-SLOT_DIR="${TMPDIR:-/tmp}/codex-review-slots"
+# Per user: a folder another account made in /tmp cannot be written to.
+SLOT_DIR="${TMPDIR:-/tmp}/codex-review-slots-$UID"
 SLOT_HELD=""
 
 release_slot() {

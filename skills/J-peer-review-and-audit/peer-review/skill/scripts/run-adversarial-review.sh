@@ -197,8 +197,9 @@ FILES=("$@")
 N=${#FILES[@]}
 
 for f in "${FILES[@]}"; do
-    if [[ ! -r "$f" ]]; then
-        echo "error: target file not readable: $f" >&2
+    # A folder or a pipe would reach the reviewer as empty text and could be approved.
+    if [[ ! -f "$f" || ! -r "$f" ]]; then
+        echo "error: target file not readable: $f (give files, not folders or pipes)" >&2
         exit 4
     fi
 done

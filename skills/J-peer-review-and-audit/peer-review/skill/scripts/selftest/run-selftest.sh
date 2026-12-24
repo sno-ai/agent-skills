@@ -619,6 +619,15 @@ case_sigterm() {
 }
 check "SIGTERM closes the record with outcome=interrupted" case_sigterm
 
+case_folder_target() {
+    local rc=0; mkdir -p "$ROOT/folder"
+    run_review "$ROOT/folder" || rc=$?
+    [[ "$rc" -eq 4 ]] || return 1
+    rc=0; run_review <(printf 'diff\n') || rc=$?
+    [[ "$rc" -eq 4 ]]
+}
+check "a folder or a pipe as target is refused instead of reviewed as empty" case_folder_target
+
 # ---- 7. round counting does not double now that start lines exist ----------
 # The hard cap keys on this. Two completed reviews of one scope must leave the
 # third reporting round 3 — counting every scope hit would say 5 and refuse.

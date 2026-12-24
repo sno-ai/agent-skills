@@ -746,6 +746,15 @@ case_receipt() {
 }
 check "receipt lists killed and failed runs under 'not actually covered'" case_receipt
 
+case_receipt_running() {
+    start_review_bg "$ROOT/ledger-running.jsonl"
+    await_start || return 1
+    local out; out="$(STATS_FILE="$ledger" bash "$RECEIPT" --since all)"
+    kill -9 "$BG_PID"; reap
+    grep -q '^RUNNING' <<<"$out" && ! grep -q 'KILLED\|killed' <<<"$out"
+}
+check "receipt says a review in progress is running, not killed" case_receipt_running
+
 case_receipt_runless_line() {
     local ledger="$ROOT/ledger-receipt-runless.jsonl" out="$ROOT/receipt-runless.out" err="$ROOT/receipt-runless.err" rc=0
     printf '%s\n' \

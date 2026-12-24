@@ -10,7 +10,7 @@ trap 'rm -rf -- "$root"' EXIT
 count=0
 ok() { count=$((count + 1)); printf 'ok %s - %s\n' "$count" "$1"; }
 fail() { printf 'not ok %s - %s\n' "$((count + 1))" "$1"; [[ -s "$root/out" ]] && sed 's/^/# out: /' "$root/out"; [[ -s "$root/err" ]] && sed 's/^/# err: /' "$root/err"; exit 1; }
-run() { local status=0; PATH="$root/bin:$root/sys:/usr/bin:/bin" HOME="$root/home" SNO_REACH_ADDR="${SNO_REACH_ADDR-me.main@box}" "$command_path" "$@" >"$root/out" 2>"$root/err" || status=$?; printf '%s' "$status"; }
+run() { local status=0; PATH="$root/bin:$root/sys:/usr/bin:/bin" HOME="$root/home" CLAUDE_CONFIG_DIR="${T_CLAUDE_DIR:-}" CODEX_HOME="${T_CODEX_DIR:-}" SNO_REACH_ADDR="${SNO_REACH_ADDR-me.main@box}" "$command_path" "$@" >"$root/out" 2>"$root/err" || status=$?; printf '%s' "$status"; }
 has() { grep -Eq -- "$1" "$root/out"; }
 
 mkdir -p "$root/bin" "$root/home" "$root/sys"
@@ -94,6 +94,9 @@ good_setup; mkdir "$root/home/.codex"; mv "$root/home/.agents/skills" "$root/hom
 run run >/dev/null; grep -Eq '^OK skills: .*codex' "$root/out" || fail 'codex skills installed in ~/.codex/skills, where sno setup puts them, are found'
 rm -r "$root/home/.codex/skills/deliver"
 run run >/dev/null; expect_line WARN skills 'codex is missing deliver' 'a skill in neither codex directory is still missing'
+good_setup; mv "$root/home/.claude" "$root/claude-dir"; mv "$root/home/.agents" "$root/codex-dir"
+T_CLAUDE_DIR="$root/claude-dir" T_CODEX_DIR="$root/codex-dir" run run >/dev/null
+grep -Eq '^OK skills: .*claude, codex' "$root/out" || fail 'skills in CLAUDE_CONFIG_DIR and CODEX_HOME, where sno setup puts them when these are set, are found'
 grep -q ',  ' "$root/out" && fail 'a list in a line is joined with one space after each comma'
 good_setup; touch "$root/fx/broken-rem-reflect" "$root/fx/broken-deliver-proof"
 run run >/dev/null; expect_line WARN commands 'deliver-proof' 'names the command that does not run'; expect_line WARN commands 'rem-reflect' 'names the other command that does not run'

@@ -74,8 +74,11 @@ fi
 # 3. The core skills, where each vendor reads them.
 problems=()
 for v in ${vendors[@]+"${vendors[@]}"}; do
-  # `sno setup` writes Codex skills to ~/.codex/skills; Codex also reads ~/.agents/skills.
-  case "$v" in claude) dirs=("$HOME/.claude/skills") ;; codex) dirs=("$HOME/.codex/skills" "$HOME/.agents/skills") ;; esac
+  # `sno setup` writes to each agent's own config folder, which these variables can move; Codex also reads ~/.agents/skills.
+  case "$v" in
+    claude) dirs=("${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills") ;;
+    codex) dirs=("${CODEX_HOME:-$HOME/.codex}/skills" "$HOME/.agents/skills") ;;
+  esac
   lost=()
   for s in "${CORE_SKILLS[@]}"; do
     found=

@@ -53,7 +53,7 @@ if [ ! -r "$STATS_FILE" ]; then
 fi
 
 python3 - "$STATS_FILE" "$since_date" "$journey" "$check" <<'PY'
-import json, os, subprocess, sys
+import json, os, sys
 
 path, since, journey, check = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == "1"
 
@@ -92,26 +92,16 @@ def names(r):
     shown = " ".join(base[:3])
     return shown + (f" +{len(base)-3}" if len(base) > 3 else "")
 
-def running(start):
-    # The pid alone may belong to another program by now, so look at its command too.
-    if not isinstance(start.get("pid"), int):
-        return False
-    out = subprocess.run(["ps", "-p", str(start["pid"]), "-o", "args="], capture_output=True, text=True)
-    return "run-adversarial-review" in out.stdout
-
 entries = []      # (sort_ts, status, round, cap, verdict, high, kind, targets, note)
 uncovered = []
 
 for run, s in starts.items():
     e = ends.get(run)
     rd, cap = s.get("round", 0), s.get("cap", 0)
-    if e is None and running(s):
-        entries.append((s["ts"], "RUNNING", rd, cap, "-", "-", s.get("kind", "?"), names(s), ""))
-        uncovered.append((names(s), "the review is still running; no report yet"))
-    elif e is None:
-        entries.append((s["ts"], "KILLED", rd, cap, "-", "-", s.get("kind", "?"), names(s),
-                        "started, never finished — no end line"))
-        uncovered.append((names(s), "the run was killed before it finished; nothing was reviewed"))
+    if e is None:
+        entries.append((s["ts"], "NO END", rd, cap, "-", "-", s.get("kind", "?"), names(s),
+                        "still running, or killed"))
+        uncovered.append((names(s), "no report yet: still running, or killed before it finished"))
     elif e.get("outcome") == "success":
         # A plan review with no probe file checked the document against itself
         # only. It ran, so it is covered — but not against reality, and the row

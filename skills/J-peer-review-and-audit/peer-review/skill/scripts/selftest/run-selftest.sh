@@ -769,7 +769,7 @@ case_receipt() {
     grep -q 'NOT ACTUALLY COVERED (2)' <<<"$out" || return 1
     grep -q 'killed before it finished'  <<<"$out" || return 1
     grep -q 'review failed: empty'       <<<"$out" || return 1
-    grep -q '^KILLED'                    <<<"$out" || return 1
+    grep -q '^NO END'                    <<<"$out" || return 1
     grep -q '^done'                      <<<"$out"
 }
 check "receipt lists killed and failed runs under 'not actually covered'" case_receipt
@@ -779,9 +779,9 @@ case_receipt_running() {
     await_start || return 1
     local out; out="$(STATS_FILE="$ledger" bash "$RECEIPT" --since all)"
     kill -9 "$BG_PID"; reap
-    grep -q '^RUNNING' <<<"$out" && ! grep -q 'KILLED\|killed' <<<"$out"
+    grep -q 'still running, or killed' <<<"$out"
 }
-check "receipt says a review in progress is running, not killed" case_receipt_running
+check "receipt does not call a review in progress killed" case_receipt_running
 
 case_receipt_runless_line() {
     local ledger="$ROOT/ledger-receipt-runless.jsonl" out="$ROOT/receipt-runless.out" err="$ROOT/receipt-runless.err" rc=0

@@ -100,6 +100,7 @@ cat >"$root/bin/codex" <<'RUNTIME'
 set -Eeuo pipefail
 [[ -t 0 && -t 1 ]]
 printf 'operational artifact\n' >"$TEST_ARTIFACT"
+cp -- "$SNO_REACH_ROOT/$SNO_REACH_ADDR/reachable.json" "$TEST_ARTIFACT.seat"
 trap 'exit 0' HUP INT TERM
 while IFS= read -r _; do :; done
 RUNTIME
@@ -112,7 +113,7 @@ HOME="$home" SNO_REACH_ROOT="$root/reach" SNO_PL_REGISTRY="$registry" \
     "$cos_claim" open repo beta >"$root/lane-open.out"
 
 set +e
-env -u TMUX -u TMUX_PANE HOME="$home" PATH="$root/bin:$real_path" \
+env -u TMUX -u TMUX_PANE CLAUDECODE=1 HOME="$home" PATH="$root/bin:$real_path" \
     TMPDIR="$root/tmp" TMUX_TMPDIR="$root/tmux" SNO_REACH_ROOT="$root/reach" \
     PL_REGISTRY="$registry" \
     SNO_PL_REGISTRY="$registry" PL_LANE=beta PL_COS_CLAIM="$cos_claim" \
@@ -129,6 +130,8 @@ check 'operate records the spawn' \
     bash -c 'jq -e '\''select(.journey == "j-operate-e2e" and .class == "operate")'\'' "$1" >/dev/null' \
         _ "$home/.local/state/agent-spawns.jsonl"
 check 'the operational runtime produces its named artifact' test -s "$root/result.json"
+check 'a Codex executor started by a Claude lead is registered as Codex, so rings reach it' \
+    test "$(jq -r .harness "$root/result.json.seat")" = codex
 check 'operate uses closure convergence semantics' \
     grep -Fq 'convergence-watch.sh" record --journey j-operate-e2e --class closure' \
         "$root/operate.log.dispatch"

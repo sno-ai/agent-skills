@@ -553,11 +553,14 @@ write_startup_receipt() {
 EOF
   # The executor registers its Reach seat before it starts working; a failed registration
   # is a failed spawn rather than an executor nobody can reach.
+  # The runner names its runtime: otherwise Reach takes the agent that started tmux for the one in
+  # this window, and refuses to wake it.
   case "$runtime" in
-    grok) printf 'SNO_REACH_HARNESS=grok ' ;;
+    claude) printf 'SNO_REACH_HARNESS=claude-code ' ;;
     opencode)
       opencode_session="ses_$(tr -d '-' </proc/sys/kernel/random/uuid)"
       printf 'SNO_REACH_HARNESS=opencode OPENCODE_SESSION_ID=%q ' "$opencode_session" ;;
+    *) printf 'SNO_REACH_HARNESS=%s ' "$runtime" ;;
   esac
   printf "sno reach register --as %q --channel tmux --handle \"\$(tmux display-message -p '#{pane_id}')\"\n" "$addr"
   printf 'register_rc=$?\n'

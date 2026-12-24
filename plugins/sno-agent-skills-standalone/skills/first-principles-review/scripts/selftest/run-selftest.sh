@@ -43,8 +43,9 @@ if [[ -f "$source_skill" ]]; then
   fi
 fi
 if [[ -f "$codex_metadata" ]]; then
-  grep -Eq 'allow_implicit_invocation:[[:space:]]*false' "$codex_metadata" || \
-    fail "Codex metadata must disable implicit invocation"
+  # With this switch off, Codex hides the skill, and naming it without `$` does not load it.
+  ! grep -Eq 'allow_implicit_invocation:[[:space:]]*false' "$codex_metadata" || \
+    fail "Codex metadata must not hide the skill from a request that names it"
 fi
 
 if [[ -f "$validator" && -f "$extractor" ]]; then

@@ -20,7 +20,7 @@ integration, or repository suites require the owner's explicit request, not disp
 approval. New security checks require the owner's specific approval; auxiliary checks
 must not block the requested function or development work.
 
-Act as a thin dispatcher. Determine the target language, then hand the whole implementation to Codex through a direct `codex exec` run owned by this session. The canonical language instructions live under `~/.codex/skills`; do not use same-named Claude skills as substitutes.
+Act as a thin dispatcher. Determine the target language, then hand the whole implementation to Codex through a direct `codex exec` run owned by this session. The canonical language instructions live where Codex reads skills: `~/.codex/skills`, `~/.agents/skills`, or `.agents/skills` in the project; do not use same-named Claude skills as substitutes.
 
 The frontmatter's `low` effort applies only to dispatch. Leave the coding run's model and effort to Codex unless overridden below.
 
@@ -72,14 +72,14 @@ Ask one concise clarification only when those signals still do not identify the 
 
 JavaScript without a TypeScript target is not automatically TypeScript. An unsupported destination must be surfaced instead of silently routed to the nearest skill.
 
-The language skills are optional. When the selected one is not installed under `~/.codex/skills`, leave it out of the handoff, tell Codex to follow the repository's own conventions, and say in the report which skill was missing.
+The language skills are optional. When the selected one is in none of those three places, leave it out of the handoff, tell Codex to follow the repository's own conventions, and say in the report which skill was missing.
 
 ## Build One Codex Handoff
 
 Use one `codex exec` run for the full user request, including mixed-language work. In the forwarded prompt:
 
 1. Name every selected skill explicitly, such as `$ts-coder` and `$rust-coder`.
-2. Tell Codex to read each selected user-level `SKILL.md` and its required references completely before editing.
+2. Tell Codex to read each selected `SKILL.md` and its required references completely before editing.
 3. Tell Codex that this `codex exec` run is already the primary execution run. It must follow the selected skill's repository, language, implementation, and verification rules directly, and must not launch a nested Codex process.
 4. Preserve the user's request verbatim under a short routing preamble.
 5. Include the current working directory and the language-to-file ownership found during routing.
@@ -90,7 +90,7 @@ Use this prompt shape:
 Include this standing test rule in every forwarded prompt: a test written to prove a fix must assert observable results and literal values only; never import or reference a symbol introduced by the same change (a new export, constant, or function). Stashing the source change must let the unchanged test run red, without patching the test.
 
 ```text
-Use the user-level Codex skills $<language-skill> [and $<language-skill>]. Read each selected SKILL.md under ~/.codex/skills and every required reference completely, then follow their repository, language, implementation, and verification rules as the execution contracts. This `codex exec` run is already the primary execution run: implement directly and do not launch a nested Codex process. Work in <current working directory>. Keep the implementation minimal and verify it with the repository's real commands.
+Use the Codex skills $<language-skill> [and $<language-skill>]. Read each selected SKILL.md at <path where you found it> and every required reference completely, then follow their repository, language, implementation, and verification rules as the execution contracts. This `codex exec` run is already the primary execution run: implement directly and do not launch a nested Codex process. Work in <current working directory>. Keep the implementation minimal and verify it with the repository's real commands.
 
 <standing test rule above, verbatim>
 
@@ -108,7 +108,7 @@ Do not restate the language standards in the handoff. The selected Codex skills 
 ## Launch and wait
 
 1. Write the handoff prompt to a file in the scratchpad (`<scratch>/codex-<slug>.prompt.md`).
-2. Use role `coder` unless the request selects the `reviewer` model. In Bash, source the sibling skill's `../peer-review/scripts/lib/sno-model.sh` relative to this skill directory and run `sno_model <role>` to resolve the optional `models.toml` setting (including `latest`). Stop on a read error. Pass the result as one value, or omit `--model` if the result is empty. Use the requested effort or, if unspecified, `CODEX_EFFORT`. If neither is set, omit the effort option.
+2. Use role `coder` unless the request selects the `reviewer` model. In Bash, source the sibling skill's `../peer-review/scripts/lib/sno-model.sh` relative to this skill directory and run `sno_model <role>` to resolve the optional `models.toml` setting (including `latest`). Stop on a read error. If `peer-review` is not installed, that file does not exist: omit `--model`. Pass the result as one value, or omit `--model` if the result is empty. Use the requested effort or, if unspecified, `CODEX_EFFORT`. If neither is set, omit the effort option.
 3. Start the run in the background — one Bash call, `run_in_background: true`, never a trailing `&`:
 
    ```

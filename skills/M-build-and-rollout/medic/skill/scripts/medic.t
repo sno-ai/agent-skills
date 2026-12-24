@@ -90,6 +90,10 @@ good_setup; rm -r "$root/home/.claude/skills/charter" "$root/home/.claude/skills
 status="$(run run)"; [[ "$status" == 0 ]] || fail 'a missing skill is a WARN, exit 0'
 expect_line WARN skills 'join-talk, charter' 'names the skills missing for claude'
 expect_line WARN skills 'deliver' 'names the skill missing for codex'
+good_setup; mkdir "$root/home/.codex"; mv "$root/home/.agents/skills" "$root/home/.codex/skills"
+run run >/dev/null; grep -Eq '^OK skills: .*codex' "$root/out" || fail 'codex skills installed in ~/.codex/skills, where sno setup puts them, are found'
+rm -r "$root/home/.codex/skills/deliver"
+run run >/dev/null; expect_line WARN skills 'codex is missing deliver' 'a skill in neither codex directory is still missing'
 grep -q ',  ' "$root/out" && fail 'a list in a line is joined with one space after each comma'
 good_setup; touch "$root/fx/broken-rem-reflect" "$root/fx/broken-deliver-proof"
 run run >/dev/null; expect_line WARN commands 'deliver-proof' 'names the command that does not run'; expect_line WARN commands 'rem-reflect' 'names the other command that does not run'

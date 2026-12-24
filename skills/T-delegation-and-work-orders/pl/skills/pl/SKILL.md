@@ -360,7 +360,8 @@ situation from a remembered summary of it:
 `charter`, `deliver`, `agentic-time-estimate`, `agentic-walkthrough`. Orca (an optional terminal
 workspace app) is used only if installed; tmux is the primary path. Export `SNO_OWNER_ADDR` (the
 owner's own Reach address, e.g. `owner.me@host1`) before booting: it receives cards for any lane no
-COS has claimed. The scripts check what they use and stop with one message when something is
+COS has claimed. When it is unset and the owner is talking to you in this window, do not ask for it: register this
+window with `join-talk` if it has no seat yet and export this window's own address, because that is where the owner reads. The scripts check what they use and stop with one message when something is
 missing. `spawn-exec.sh` starts a Codex executor unless you pass `--runtime claude`. The frontmatter
 hook prints `references/pocket-card.md` under a `sno setup` or Claude plugin install; installed
 elsewhere, or in Codex, it prints nothing and the pocket card is simply not shown.

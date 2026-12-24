@@ -543,7 +543,9 @@ M=0; [[ -z "$MF" ]] || M="$(jq -r .fixnow <<<"$MF")"
 judged_ok=$((self_n + prompted_n + none_n))
 S=$self_n; (( sampled == 0 )) || S=$estimate
 printf '# Two brains, %s\n\n' "$period"
-if [[ -z "$MF" ]]; then
+if [[ ! -e "$STATS" ]]; then
+  printf 'No review by a different model has been recorded on this machine yet, so the second brain has no numbers here. Ask for a peer-review to start.\n'
+elif [[ -z "$MF" ]]; then
   printf 'The review records could not be read (%s), so the second brain has no numbers here.\n' "$STATS"
 elif (( judged_ok > 0 && sampled )); then
   printf '**The two brains together: a second model reviewing the work caught %s problems that had to be fixed, and the agents caught their own mistakes in an estimated %s moments (plausibly %s to %s).**\n' "$M" "$estimate" "$est_lo" "$est_hi"
@@ -583,7 +585,9 @@ if [[ -n "$MF" ]]; then
   fi
 fi
 printf '\n## The first brain catching itself\n'
-if (( judged_ok == 0 )); then
+if (( total_cands == 0 )); then
+  printf 'Nothing to measure yet: no conversation in this period has a failing command or an admitted mistake to read.\n'
+elif (( judged_ok == 0 )); then
   printf 'The self-check could not be measured: no moment could be judged (claude or codex was missing or failed, or no conversation had a moment to read).\n'
 else
   who_else="were someone else pointing it out"; (( prompted_n != 1 )) || who_else="was someone else pointing it out"

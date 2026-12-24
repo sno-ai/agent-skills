@@ -74,9 +74,14 @@ fi
 # 3. The core skills, where each vendor reads them.
 problems=()
 for v in ${vendors[@]+"${vendors[@]}"}; do
-  case "$v" in claude) dir="$HOME/.claude/skills" ;; codex) dir="$HOME/.agents/skills" ;; esac
+  # `sno setup` writes Codex skills to ~/.codex/skills; Codex also reads ~/.agents/skills.
+  case "$v" in claude) dirs=("$HOME/.claude/skills") ;; codex) dirs=("$HOME/.codex/skills" "$HOME/.agents/skills") ;; esac
   lost=()
-  for s in "${CORE_SKILLS[@]}"; do [[ -f "$dir/$s/SKILL.md" ]] || lost+=("$s"); done
+  for s in "${CORE_SKILLS[@]}"; do
+    found=
+    for dir in "${dirs[@]}"; do [[ ! -f "$dir/$s/SKILL.md" ]] || found=1; done
+    [[ -n "$found" ]] || lost+=("$s")
+  done
   (( ${#lost[@]} == 0 )) || problems+=("$v is missing $(join "${lost[@]}")")
 done
 if (( ${#problems[@]} )); then

@@ -47,7 +47,7 @@ else
 fi
 
 set +e
-bash "$claim" open 'Bad repo' >"$root/invalid.out" 2>"$root/invalid.err"
+bash "$claim" open 'bad/repo' >"$root/invalid.out" 2>"$root/invalid.err"
 invalid_rc=$?
 set -e
 if [[ "$invalid_rc" == 64 ]] &&

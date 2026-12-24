@@ -75,6 +75,18 @@ check 'the new registry holds the header and exactly one row' test "$(wc -l <"$P
 check 'the new registry header names the reach_address column' test "$(head -n 1 "$PL_REGISTRY")" = \
   $'home_repo\tlane\treach_address\theartbeat_name\truntime\towning_cos\tstate\tnote'
 
+# A repository folder is not always a valid address part, and a PL can start below its root.
+for name in 'My App' '我的项目' '我的计划'; do
+  mkdir -p "$root/$name/web"
+  git -C "$root/$name" init -q
+  open_lane --repo "$root/$name/web"
+  check "opens a lane for a folder named $name, from a subfolder" test "$status" -eq 0
+  check "resolves the lane of $name" test "$(bash "$script_dir/lane-resolve.sh" --repo "$root/$name" --field addr 2>/dev/null)" = \
+    "$(tail -n 1 "$PL_REGISTRY" | cut -f3)"
+done
+check 'My App gets a lowercase address' grep -q $'^My App\tall\tpl.my-app@' "$PL_REGISTRY"
+check 'every repository has its own address' test -z "$(cut -f3 "$PL_REGISTRY" | sort | uniq -d)"
+
 # The boot block in SKILL.md, as written, on a machine where no PL ever ran.
 awk '/# Resolve one row;/ {on = 1} /sno reach inbox --as/ {on = 0} on' "$script_dir/../SKILL.md" >"$root/boot.sh"
 mkdir -p "$root/first-pl"

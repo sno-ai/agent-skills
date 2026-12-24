@@ -136,11 +136,12 @@ else
     ok reach "sno doctor reports Reach as ok"
   fi
 
-  files_bad="$(jq -r '.skills[]? | select(.result != "ok") | .target' <<<"$doctor")"
+  # sno doctor names the fix for each file; `sno update` never touches a file that was edited.
+  files_bad="$(jq -r '[.skills[]? | select(.result != "ok")] | select(length > 0) | "\(length)\t\(.[0] | if (.detail // "") == "" then .target else .detail end)"' <<<"$doctor")"
   if [[ -n "$files_bad" ]]; then
-    n="$(grep -c . <<<"$files_bad")"
-    first="$(head -n3 <<<"$files_bad" | paste -sd, - | sed 's/,/, /g')"
-    warn skill-files "$n skill file(s) fail sno doctor, first: $first" "run: sno update"
+    first="${files_bad#*$'\t'}" fix="run sno doctor and read its message"
+    [[ "$first" != *"; fix: "* ]] || fix="${first##*; fix: } (sno doctor lists every file)"
+    warn skill-files "${files_bad%%$'\t'*} skill file(s) fail sno doctor, first: ${first%%; fix: *}" "$fix"
   else
     ok skill-files "every installed skill file passes sno doctor"
   fi

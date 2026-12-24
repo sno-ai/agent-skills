@@ -108,6 +108,8 @@ good_setup; sed -i.bak 's/"reach","result":"ok","detail":""/"reach","result":"fa
 status="$(run run)"; [[ "$status" == 1 ]] && grep -Eq '^FAIL reach: .* -> run: sno update$' "$root/out" || fail 'sno doctor reach failure is FAIL reach with its own fix, exit 1'
 good_setup; sed -i.bak 's#"handoff/SKILL.md","result":"ok"#"handoff/SKILL.md","result":"fail"#' "$root/fx/doctor.json"
 run run >/dev/null; expect_line WARN skill-files 'handoff/SKILL.md' 'names the skill file that failed'
+good_setup; sed -i.bak 's#"handoff/SKILL.md","result":"ok","detail":""#"handoff/SKILL.md","result":"fail","detail":"/x/handoff/SKILL.md was edited and sno never overwrites it; fix: move or delete it, then run sno setup"#' "$root/fx/doctor.json"
+run run >/dev/null; grep -Eq '^WARN skill-files: .*handoff/SKILL.md was edited .* -> move or delete it, then run sno setup' "$root/out" || fail 'an edited skill file gets the fix sno doctor names, not an update that skips it'
 good_setup; sed -i.bak 's/"codex trust","result":"ok"/"codex trust","result":"changed"/' "$root/fx/doctor.json"
 run run >/dev/null; expect_line WARN hooks 'codex trust is changed' 'a codex hook whose trust changed is named'
 good_setup; rm "$root/bin/codex"; sed -i.bak 's/"codex trust","result":"ok"/"codex trust","result":"changed"/; s/"codex configured","result":"ok"/"codex configured","result":"missing"/' "$root/fx/doctor.json"

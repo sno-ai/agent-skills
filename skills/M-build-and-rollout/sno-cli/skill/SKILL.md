@@ -48,7 +48,7 @@ binary, so it is the authority for every flag.
 
 - Pass `--json` when you parse the output. Stdout is then exactly one JSON value.
 - A command you typed incompletely or inexactly is completed, or answered, instead of failing:
-  - Unique prefixes of subcommands and flags work: typing sno stat runs sno station.
+  - Unique prefixes of subcommands and flags work: typing sno doc runs sno doctor.
   - A missing value gets a default, and a note says which (`notes` in JSON, the first line in text).
   - When nothing sensible can run, you get guidance: a JSON object with `"usage": true` and
     `"executed": false`, or full help plus an example, and the exit code is 0. A normal result has

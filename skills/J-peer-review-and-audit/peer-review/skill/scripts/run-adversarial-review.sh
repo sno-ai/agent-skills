@@ -602,6 +602,8 @@ if [[ "$REVIEW_JOURNEY" != "adhoc" ]] && { [[ -z "$CHARTER" ]] || [[ -z "$FENCE"
     exit 11
 fi
 
+[[ -z "${REVIEW_OUTPUT_FILE:-}" ]] || mkdir -p -- "$(dirname -- "$REVIEW_OUTPUT_FILE")"
+
 record_stats() { # $1=outcome $2=report-file(optional)
     local outcome="$1" report="${2:-}" dur verdict="" nFix="" nDebt="" nCtx="" nH="" nM=""
         # Written-once: the interrupt handler and the four success/failure paths can

@@ -673,6 +673,11 @@ case_wave_verdict() {
 }
 check "one wave that needs attention decides the recorded verdict" case_wave_verdict
 
+case_output_folder() {
+    REVIEW_OUTPUT_FILE="$ROOT/new folder/review.md" STUB_MODE=ok run_review "$TARGET" && [[ -s "$ROOT/new folder/review.md" ]]
+}
+check "REVIEW_OUTPUT_FILE in a folder that does not exist yet is written" case_output_folder
+
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {
     ledger="$ROOT/ledger-cap.jsonl"; : > "$ledger"

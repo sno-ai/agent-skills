@@ -186,7 +186,8 @@ if [[ -z "$lack" ]]; then
     case "$verdict" in
       go|short_only) ok quota "$v quota reads $verdict" ;;
       wait) warn quota "$v quota reads wait, so it will refuse new work now" "wait for the reset shown by: sno subscription-quota-check --vendor $v --human" ;;
-      *) warn quota "$v quota could not be read" "log in to $v on this machine, then run: sno subscription-quota-check --vendor $v --human" ;;
+      *) reason="$(jq -r '.vendors[0].reason // empty' <<<"$reading" 2>/dev/null || true)"
+         warn quota "$v quota could not be read${reason:+: $reason}" "log in to $v if the reason names a login, otherwise try again in a few minutes: sno subscription-quota-check --vendor $v --human" ;;
     esac
   done
 else

@@ -116,12 +116,15 @@ review_records() {
         | (.t + "Z" | fromdate) - ((.s + "1" | tonumber) * ((.h | tonumber) * 3600 + (.m | tonumber) * 60)) | strftime($fmt)) // .)' -- "$STATS"
 }
 
+# A review that failed or was interrupted has an end line too, but no reviewer answered.
+REVIEWED='def reviewed: (.event == "end" and (.outcome // "success") == "success") or (.event == null and .verdict != null);'
+
 # ---- mutual review: totals over every review that ended since the cutoff, "reviews fix_now high medium"
 mutual_totals() {
   [[ -r "$STATS" ]] || return 1
-  review_records | jq -s -r --arg s "$cutoff" '
+  review_records | jq -s -r --arg s "$cutoff" "$REVIEWED"'
     def n: . // 0;
-    map(select(.utc >= $s and (.event == "end" or (.event == null and .verdict != null))))
+    map(select(.utc >= $s and reviewed))
     | "\(length) \(map(.fix_now | n) | add // 0) \(map(.high | n) | add // 0) \(map(.medium | n) | add // 0)"'
 }
 
@@ -134,17 +137,18 @@ if [[ "$mode" == run ]]; then
   fi
   if [[ -r "$STATS" ]]; then
     readable=1
-    review_records | jq -s -r --arg s "$cutoff" '
+    review_records | jq -s -r --arg s "$cutoff" "$REVIEWED"'
       def n: . // 0;
       . as $all
       | ($all | map(select(.event == "start" and .run != null)) | map({key: .run, value: .model}) | from_entries) as $model
       | ($all | map(select(.run != null and (.event == "end" or .event == "refused")) | .run) | unique) as $closed
       | ($all | map(select(.utc >= $s))) as $w
       | ($w | map(select(.event == "start"))) as $starts
-      | ($w | map(select(.event == "end" or (.event == null and .verdict != null)))) as $ends
+      | ($w | map(select(.event == "end" and (.outcome // "success") != "success"))) as $failed
+      | ($w | map(select(reviewed))) as $ends
       | ($w | map(select(.event == "refused"))) as $refused
       | ($starts | map(select(.run as $r | $closed | index($r) | not))) as $lost
-      | "Reviews started: \($starts | length), finished: \($ends | length), refused: \($refused | length), never finished: \($lost | length)",
+      | "Reviews started: \($starts | length), finished: \($ends | length), failed: \($failed | length), refused: \($refused | length), never finished: \($lost | length)",
         "By reviewer model: \( $ends | map(.who = ([.reviewer_model, (if (.reviewer // "codex") == "codex" then $model[.run // ""] else null end), .reviewer] | map(select(. != null and . != "")) | first // "unknown (older records)"))
           | group_by(.who) | sort_by(-length)
           | map("\(.[0].who) \(length) runs (fix-now \(map(.fix_now | n) | add), high \(map(.high | n) | add), medium \(map(.medium | n) | add))") | join("; ") )",
@@ -539,9 +543,9 @@ else period="since $cutoff_day"; before="the period of the same length before"; 
 
 MF=""
 if [[ -r "$STATS" ]]; then
-  MF="$(review_records | jq -s -c --arg s "$cutoff" --arg p "$prev_cutoff" '
+  MF="$(review_records | jq -s -c --arg s "$cutoff" --arg p "$prev_cutoff" "$REVIEWED"'
     def n: . // 0;
-    def ends($a; $b): map(select(.utc >= $a and .utc < $b and (.event == "end" or (.event == null and .verdict != null))));
+    def ends($a; $b): map(select(.utc >= $a and .utc < $b and reviewed));
     ends($s; "9999") as $c | ends($p; $s) as $q
     | {reviews: ($c | length), fixnow: ($c | map(.fix_now | n) | add // 0), high: ($c | map(.high | n) | add // 0),
        with_fix: ($c | map(select((.fix_now | n) > 0)) | length), approved: ($c | map(select(.verdict == "approve")) | length),

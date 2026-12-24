@@ -65,7 +65,7 @@ ok 'usage: all value options without a value print usage to stderr and exit 2'
 
 status="$(run run --since 2026-09-20 --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
 [[ "$status" == 0 ]] || fail "report exits 0 (got $status)"
-has 'Reviews started: 5, finished: 4, refused: 1, never finished: 1' || fail 'counts of started, finished, refused and never finished'
+has 'Reviews started: 5, finished: 4, failed: 0, refused: 1, never finished: 1' || fail 'counts of started, finished, refused and never finished'
 has 'By reviewer model: model-a 2 runs (fix-now 2, high 2, medium 1); model-b 1 runs (fix-now 3, high 3, medium 0); unknown (older records) 1 runs (fix-now 0, high 1, medium 0)' || fail 'per-model totals on one line (old run, refused run and the run that never finished excluded; an older-format line under its own name)'
 has 'Verdicts: needs-attention 3, approve 1' || fail 'verdict counts'
 [[ "$(sed -n 2p "$root/out")" == 'Mutual review found 5 problems that had to be fixed now and 6 high-severity findings.' ]] || fail 'the headline sentence comes first, right after the title'
@@ -88,22 +88,23 @@ ok 'a review of many files is one short line'
 
 # a narrower window
 status="$(run run --since 2026-09-27 --stats "$root/stats.jsonl" --findings "$root/findings.jsonl")"
-has 'Reviews started: 3, finished: 1, refused: 1, never finished: 1' || fail 'a narrower window changes the counts'
+has 'Reviews started: 3, finished: 1, failed: 0, refused: 1, never finished: 1' || fail 'a narrower window changes the counts'
 has 'Findings first seen since 2026-09-27: 4 (ruled on 1: accepted 0, rejected 0, superseded 1; undecided 3)' || fail 'a narrower window changes the ledger counts'
 ok 'a narrower --since gives the hand-computed narrower totals'
 
 # a short window outside UTC: records carry local time with an offset, the ledger holds local days. This zone is
 # far enough west that its day is still yesterday in UTC terms.
-zone="X$((10#$(date -u +%H) + 1))"
+zone="WST$((10#$(date -u +%H) + 1))"
 {
   for minutes in 5 120; do
-    at="$(TZ="$zone" jq -nr --argjson m "$minutes" 'now - $m * 60 | strflocaltime("%Y-%m-%dT%H:%M:%S%z") | .[:-2] + ":" + .[-2:]')"
+    at="$(TZ="$zone" date -d "$minutes minutes ago" +%Y-%m-%dT%H:%M:%S%z 2>/dev/null || TZ="$zone" date -v-"$minutes"M +%Y-%m-%dT%H:%M:%S%z)"
+    at="${at%??}:${at: -2}"
     printf '{"ts":"%s","event":"end","run":"z%s","targets":["z.ts"],"verdict":"needs-attention","fix_now":1,"high":1,"medium":0}\n' "$at" "$minutes"
   done
 } >"$root/zone.jsonl"
 printf '{"id":"z","first_seen":"%s","status":"undecided"}\n' "$(TZ="$zone" date +%F)" >"$root/zone-findings.jsonl"
 status="$(TZ="$zone" run run --since 30m --stats "$root/zone.jsonl" --findings "$root/zone-findings.jsonl")"
-has 'Mutual review found 1 problems' && has ', finished: 1,' && grep -q '^Findings first seen since .*: 1 ' "$root/out" || fail 'outside UTC a 30-minute window counts the review and the finding of the last 30 minutes, not the older review'
+has 'Mutual review found 1 problems' && has ', finished: 1, failed: 0,' && grep -q '^Findings first seen since .*: 1 ' "$root/out" || fail 'outside UTC a 30-minute window counts the review and the finding of the last 30 minutes, not the older review'
 ok 'a short window counts the same reviews in every time zone'
 
 # reviewers take turns: a review counts for the model that answered, not for the configured Codex model
@@ -539,6 +540,17 @@ rel() { date -u -d "$1 days ago" +%Y-%m-%dT%H:%M:%S+00:00 2>/dev/null || date -u
 status="$(run brief --since 10d --claude-dir "$root/none" --codex-dir "$root/none" --stats "$root/rel.jsonl" --findings "$root/findings.jsonl")"
 has '# Two brains, last 10 days' && has '3 must-fix problems and 2 high-severity findings in all (down from 4 in the 10 days before)' || fail 'the period is named in days and compared with the period of the same length before it'
 ok 'brief: names the period and compares it with the period before'
+
+# a review nobody answered is not a review by a different model
+{
+  cat "$root/rel.jsonl"
+  printf '{"ts":"%s","event":"end","run":"a4","targets":["x.ts"],"outcome":"failed","failure":"exit:1","verdict":"unknown","fix_now":null}\n' "$(rel 2)"
+} >"$root/failed.jsonl"
+status="$(run brief --since 10d --claude-dir "$root/none" --codex-dir "$root/none" --stats "$root/failed.jsonl" --findings "$root/findings.jsonl")"
+has '- 2 reviews by a different model: 2 raised findings' || fail 'a failed review is not counted as a review in the page'
+status="$(run run --since 10d --stats "$root/failed.jsonl" --findings "$root/findings.jsonl")"
+has 'finished: 2, failed: 1,' && has 'Verdicts: needs-attention 2' || fail 'a failed review is listed as failed'
+ok 'a failed review is not counted as a review by a different model'
 
 # records of the period before without a fix_now field (older format) are not compared
 {

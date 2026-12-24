@@ -550,7 +550,10 @@ def scan_processes(normalise=lambda p: p):
     repos: {root: {windows, executors, window_turn, executor_turn, watchers}}
     Reach registration, rather than a listener process, establishes deliverability."""
     try:
-        proc = subprocess.run(["ps", "-eo", "pid,ppid,args", "--no-headers"],
+        # This user's processes only: another user's agent is never this user's PL, and its
+        # unreadable directory would turn every row UNKNOWN.
+        proc = subprocess.run(["ps", "-u", str(os.geteuid()), "-o", "pid,ppid,args",
+                               "--no-headers"],
                               capture_output=True, text=True, timeout=15)
     except (OSError, subprocess.SubprocessError):
         return {}, False

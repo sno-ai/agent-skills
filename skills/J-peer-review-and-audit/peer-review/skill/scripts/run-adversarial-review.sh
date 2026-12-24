@@ -233,9 +233,6 @@ is_test_file() { # $1 = path -> 0 when it is test material
     return 1
 }
 
-# The same relative path in two projects is two files; the caps key on this path.
-abs_path() { printf '%s/%s' "$(cd -- "$(dirname -- "$1")" && pwd)" "$(basename -- "$1")"; }
-
 TEST_FILES=() PROD_FILES=()
 for f in "${FILES[@]}"; do
     if is_test_file "$f"; then TEST_FILES+=("$f"); else PROD_FILES+=("$f"); fi
@@ -380,8 +377,8 @@ case "$REVIEW_KIND" in
     test) _default_cap=1 ;;   # one pass, never a round loop
     *)    _default_cap=5 ;;   # plan/spec/doc: five judgment passes per window
 esac
-ABS_FILES=()
-for f in "${FILES[@]}"; do ABS_FILES+=("$(abs_path "$f")"); done
+# The same relative path in two projects is two files; the caps key on the full path.
+mapfile -t ABS_FILES < <(realpath -- "${FILES[@]}")
 REVIEW_CAP="${REVIEW_CAP:-$_default_cap}"
 require_uint REVIEW_CAP "$REVIEW_CAP"
 SCOPE_KEY="$(printf '%s\n' "${ABS_FILES[@]}" | LC_ALL=C sort | sha1sum | cut -c1-12)"
@@ -1261,15 +1258,8 @@ build_prompt() {
             cat -- "$f"
         done
         printf '\nUser focus: %s\n' "$FOCUS_TEXT"
-    } > "$out_file"
     # Codex refuses a prompt with one byte that is not UTF-8; mark such bytes with U+FFFD.
-    python3 - "$out_file" <<'PY'
-import sys
-raw = open(sys.argv[1], "rb").read()
-text = raw.decode("utf-8", "replace").encode()
-if text != raw:
-    open(sys.argv[1], "wb").write(text)
-PY
+    } | python3 -c 'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read().decode("utf-8", "replace").encode())' > "$out_file"
 }
 
 # ---------------------------------------------------------------------------

@@ -131,7 +131,7 @@ for sender in cursor openclaw gemini; do
     rc=0
     out=$("$script" --from "$sender" "${opts[@]}" --cwd "$REPO" --quota-cmd "$FAKE" 2>&1) || rc=$?
     check "${script##*/} names the unrouted sender $sender" "2 ${script##*/}: $expected" "$rc $out"
-    check "${script##*/} does not read quota for $sender" '0' "$(wc -l <"$QUOTA_LOG")"
+    check "${script##*/} does not read quota for $sender" '0' "$(wc -l <"$QUOTA_LOG" | tr -d ' ')"
   done
 done
 # The agy routing id launches the gemini Reach seat kind.

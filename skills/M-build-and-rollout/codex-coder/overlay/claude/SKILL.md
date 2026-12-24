@@ -22,6 +22,10 @@ must not block the requested function or development work.
 
 Act as a thin dispatcher. Determine the target language, then hand the whole implementation to Codex through a direct `codex exec` run owned by this session. The canonical language instructions live where Codex reads skills: `${CODEX_HOME:-~/.codex}/skills`, `~/.agents/skills`, or `.agents/skills` in the project; do not use same-named Claude skills as substitutes.
 
+If you are Codex yourself (`npx skills` installs this copy for every agent), do not start another
+`codex exec`: route the language as below, read the selected skill, and do the work in this session.
+The transport, handoff and launch sections are not for you.
+
 The frontmatter's `low` effort applies only to dispatch. Leave the coding run's model and effort to Codex unless overridden below.
 
 ## Codex runs with the sandbox off

@@ -60,6 +60,8 @@ start the next one. The same on every runtime, with no waiting command and no po
 loop:
 
 ```bash
+# Run this as a background command of its own: the heartbeat runs until stopped (on Codex without
+# `&`, which kills it when the command ends).
 # Register first, or a PL's card cannot ring this window between ticks.
 # register prints `cos-claim: registered address=<addr> owner=<token>`; keep the address.
 COS_ADDR=$(bash "${COS_SKILL_DIR}/scripts/cos-claim.sh" register [<seat-letter>] \

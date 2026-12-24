@@ -47,7 +47,9 @@ seconds of your own card). There is no idle:
 after any reply you end the turn with the heartbeat-ring armed — copy the standard command verbatim,
 never improvise shell:
 ```bash
-# From the repo root. Ten minutes is the default while a night shift is declared; 3m in a launch window,
+# From the repo root, as a background command of its own: the heartbeat runs until stopped (on Codex
+# without `&`, which kills it when the command ends).
+# Ten minutes is the default while a night shift is declared; 3m in a launch window,
 # 20-30m steady daytime, 45-60m when everything waits on someone else.
 # One resolver, never a repository-only first-row lookup: on a repository with several PL lanes
 # that would silently hand one lane another lane's seat; the resolver refuses rather than guesses.

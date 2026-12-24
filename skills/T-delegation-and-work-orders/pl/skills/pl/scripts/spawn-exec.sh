@@ -397,7 +397,8 @@ Then report the result with the same card path:
   printf '%s\n' '<result and evidence>' | sno reach reply --as ${addr} --card "<exact card path>" --state completed
 Use --state failed if the work failed. A question asking for information takes
 reply without --state. Do not dismiss an actionable question or decision.
-For later supervision, arm a heartbeat that rings your own seat, then end the turn:
+For later supervision, arm a heartbeat that rings your own seat, then end the turn. It runs
+until stopped, so start it as a background command of its own (on Codex without "&", which kills it):
   sno heartbeat --interval 10m --label pl-${callsign} -- sno reach ring ${addr}
 If Reach reports a delivered card with wake exit 5 or 6, inspect the recipient
 seat; do not resend the card.

@@ -89,7 +89,8 @@ numbers never change.
 Between turns you are STOPPED, not running; a turn that ends with no heartbeat armed
 ends your supervision, and the lane goes dark with no signal that it did. Nothing may block
 (no waiting command, no polling loop): a supervisor ends its turn. Last act of every turn,
-unless `sno heartbeat --list` shows yours running:
+unless `sno heartbeat --list` shows yours running, as a background command of its own (it runs until stopped; on Codex
+without `&`, which kills it when the command ends):
 `sno heartbeat --interval 10m --label cos-<name> -- sno reach ring <OWN-ADDR>`
 (`bash "${COS_SKILL_DIR}/scripts/cos-claim.sh" register [<seat-letter>]` prints OWN-ADDR).
 Intervals: **declared night shift — 10m unless the owner names another,

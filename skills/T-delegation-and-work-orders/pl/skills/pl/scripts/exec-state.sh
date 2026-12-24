@@ -272,7 +272,13 @@ if [[ -n "$pane_pid" ]]; then
     elif [[ -n "$tree" ]]; then
         # Dedicated-scope runner, or an agent started by hand. Fall back to the recorded
         # name inside this pane's tree only; two matches cannot be decided.
+        # A runtime can start helpers under its own name (Codex runs its app-server that way),
+        # so a match below another match is that runtime's helper, not a second candidate.
         name_matches="$(awk -v rt="$runtime" '{ c = $2; sub(/.*\//, "", c) } c == rt { print $1 }' <<<"$tree")"
+        for match in $name_matches; do
+            helpers="$(descendants "$match" | awk '{ print $1 }')"
+            [[ -z "$helpers" ]] || name_matches="$(grep -vxF -- "$helpers" <<<"$name_matches")"
+        done
         if [[ -n "$name_matches" ]]; then
             if (( $(grep -c . <<<"$name_matches") == 1 )); then
                 runtime_pid="$name_matches"

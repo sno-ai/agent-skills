@@ -261,6 +261,14 @@ record "$cs_amb" "$(tmux list-panes -t "$cs_amb" -F '#{pane_id}' | head -1)" tai
 check 'two candidates with the recorded name is ambiguous-runtime, never a guess' \
     ambiguous-runtime "$(state_of "$cs_amb")"
 
+# One runtime that starts a helper under its own name (Codex does) is still one candidate.
+cs_helper="walk-state-helper-$$"; sessions+=("$cs_helper")
+cp -- "$(command -v bash)" "$root/nested-rt"
+printf '%s -c "%s -c \\"sleep 300; :\\" & sleep 300; :"; :\n' "$root/nested-rt" "$root/nested-rt" > "$root/helper.sh"
+tmux new-session -d -s "$cs_helper" -x 100 -y 30 "bash $root/helper.sh"; sleep 2
+record "$cs_helper" "$(tmux list-panes -t "$cs_helper" -F '#{pane_id}' | head -1)" nested-rt "$root/h.jsonl" "$root/h.state"
+check 'a runtime whose helper carries its name is not ambiguous' working "$(state_of "$cs_helper")"
+
 # The pane tree is the only place looked at, so a same-named process elsewhere on this machine —
 # including a recycled pid — cannot reach the answer. This row runs one deliberately.
 sleep 900 &

@@ -1260,6 +1260,14 @@ build_prompt() {
         done
         printf '\nUser focus: %s\n' "$FOCUS_TEXT"
     } > "$out_file"
+    # Codex refuses a prompt with one byte that is not UTF-8; mark such bytes with U+FFFD.
+    python3 - "$out_file" <<'PY'
+import sys
+raw = open(sys.argv[1], "rb").read()
+text = raw.decode("utf-8", "replace").encode()
+if text != raw:
+    open(sys.argv[1], "wb").write(text)
+PY
 }
 
 # ---------------------------------------------------------------------------

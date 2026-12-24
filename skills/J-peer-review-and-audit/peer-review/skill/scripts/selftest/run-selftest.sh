@@ -52,6 +52,7 @@ while [[ $# -gt 0 ]]; do
         *) shift ;;
     esac
 done
+[[ -z "${CAPTURE_PROMPT:-}" ]] || exec < <(tee "$CAPTURE_PROMPT")
 prompt=$(cat)   # drain the piped prompt so the wrapper never blocks on write
 case "${STUB_MODE:-ok}" in
     ok)    [[ -n "$out" ]] && printf 'Verdict: approve\n\nFindings:\n- [high] [fix-now] stub finding (src/stub.ts:1-2, confidence 0.90)\n' > "$out"; exit 0 ;;
@@ -677,6 +678,14 @@ case_output_folder() {
     REVIEW_OUTPUT_FILE="$ROOT/new folder/review.md" STUB_MODE=ok run_review "$TARGET" && [[ -s "$ROOT/new folder/review.md" ]]
 }
 check "REVIEW_OUTPUT_FILE in a folder that does not exist yet is written" case_output_folder
+
+case_latin1_target() {
+    local latin="$ROOT/latin.py" seen="$ROOT/latin.prompt"
+    printf '# r\351sum\351\nx = 1\n' > "$latin"
+    CAPTURE_PROMPT="$seen" STUB_MODE=ok run_review "$latin" || return 1
+    iconv -f UTF-8 -t UTF-8 "$seen" >/dev/null && grep -qx 'x = 1' "$seen"
+}
+check "a target that is not UTF-8 reaches the reviewer as valid UTF-8" case_latin1_target
 
 # ---- 8. the cap refusal is itself recorded, and does not count as a round ---
 case_cap_refused() {

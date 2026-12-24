@@ -64,6 +64,8 @@ check 'everything the config already held is still there' \
         "$cfg/.claude.json" >/dev/null 2>&1 && echo pass || echo fail)" \
     "$(jq -c . "$cfg/.claude.json" | head -c 200)"
 
+check 'the config stays readable by its owner alone' \
+    "$([[ "$(stat -c %a "$cfg/.claude.json" 2>/dev/null || stat -f %Lp "$cfg/.claude.json")" == 600 ]] && echo pass || echo fail)"
 mkdir -p "$root/slash"
 bash "$TARGET" --repo "$root/slash/" --config-dir "$root/slash-config" >/dev/null 2>&1
 check 'a trailing slash still writes the key the runtime looks up' \

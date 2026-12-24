@@ -98,6 +98,8 @@ updated="$(jq --arg p "$repo" --arg ver "$onboarding_version" '
         | .hasCompletedProjectOnboarding = true))
 ' <<<"$current")" || { printf 'exec-trust: failed to compose the updated config\n' >&2; exec 9>&-; exit 65; }
 
+# This file can hold login data, so the copy that replaces it stays private.
+umask 077
 tmp="$config.exec-trust.$$"
 printf '%s\n' "$updated" > "$tmp" && mv -f -- "$tmp" "$config" || {
     rm -f -- "$tmp"; printf 'exec-trust: failed to write %s\n' "$config" >&2; exec 9>&-; exit 65; }

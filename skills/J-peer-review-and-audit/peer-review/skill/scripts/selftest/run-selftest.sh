@@ -1272,6 +1272,15 @@ case_auto_test_kind() { # all targets are test material -> kind=test, cap 1
 }
 check "an all-test target set selects the test prompt and a cap of one" case_auto_test_kind
 
+case_repo_below_test_folder() {
+    local repo="$ROOT/test/shop"
+    mkdir -p "$repo/src" "$repo/tests"; git init -q "$repo"
+    printf 'x = 1\n' | tee "$repo/src/a.py" > "$repo/tests/a.py"
+    run_review "$repo/src/a.py" && has '"kind":"code"' || return 1
+    run_review "$repo/tests/a.py" && has '"kind":"test"'
+}
+check "source in a repository below a folder named test is reviewed as code" case_repo_below_test_folder
+
 case_explicit_code_wins() { # an explicit REVIEW_KIND is never overridden
     REVIEW_KIND=code run_review "$TEST_TARGET" || return 1
     has '"kind":"code"'

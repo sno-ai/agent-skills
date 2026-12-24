@@ -217,7 +217,11 @@ done
 # re-batching cannot reset.
 # ---------------------------------------------------------------------------
 is_test_file() { # $1 = path -> 0 when it is test material
-    local p="$1"
+    # Folders above the repository say nothing about the file: ~/test/shop/src/a.py is source.
+    local p="$1" in_repo
+    if in_repo=$(git -C "$(dirname -- "$1")" rev-parse --show-prefix 2>/dev/null); then
+        p="$in_repo$(basename -- "$1")"
+    fi
     [[ "$p" == */tests/* || "$p" == tests/* ]] && return 0
     [[ "$p" == */test/*  || "$p" == test/*  ]] && return 0
     [[ "$p" == */spec/*  || "$p" == spec/*  ]] && return 0

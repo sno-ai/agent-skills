@@ -46,7 +46,7 @@ if [ ! -d "$REPO" ] || [ ! -f "$REGISTRY" ]; then
 	exit 2
 fi
 case "$SEAT" in
-	pl.*@"$(hostname)") ;;
+	pl.*@"$(hostname | tr '[:upper:]' '[:lower:]')") ;;
 	*) echo "cos-since: registry has no strict PL address for $repo_base" >&2; exit 2 ;;
 esac
 

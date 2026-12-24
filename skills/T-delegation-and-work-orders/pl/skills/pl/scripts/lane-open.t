@@ -87,6 +87,13 @@ done
 check 'My App gets a lowercase address' grep -q $'^My App\tall\tpl.my-app@' "$PL_REGISTRY"
 check 'every repository has its own address' test -z "$(cut -f3 "$PL_REGISTRY" | sort | uniq -d)"
 
+# Reach takes lowercase hosts only, and a Windows machine's Linux reports an uppercase one.
+mkdir -p "$root/bin"
+printf '#!/bin/sh\necho DESKTOP-AB1\n' >"$root/bin/hostname"
+chmod +x "$root/bin/hostname"
+PATH="$root/bin:$PATH" open_lane --repo upper-host
+check 'an uppercase host name still opens a lane' test "$(cut -f3 "$root/out")" = pl.upper-host@desktop-ab1
+
 # The boot block in SKILL.md, as written, on a machine where no PL ever ran.
 awk '/# Resolve one row;/ {on = 1} /sno reach inbox --as/ {on = 0} on' "$script_dir/../SKILL.md" >"$root/boot.sh"
 mkdir -p "$root/first-pl"

@@ -79,7 +79,7 @@ if [[ "$lane" != all ]]; then
   suffix+="-$lane"
   heartbeat+="-$lane"
 fi
-address="pl.$suffix@$(hostname)"
+address="pl.$suffix@$(hostname | tr '[:upper:]' '[:lower:]')"
 staging=''
 trap '[[ -z "$staging" ]] || rm -f -- "$staging"' EXIT
 staging="$(mktemp "${registry}.open.XXXXXXXXXX")"

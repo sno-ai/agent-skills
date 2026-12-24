@@ -96,7 +96,7 @@ fi
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 
 set +e
-python3 - "$REGISTRY" "$STATE_DIR" "$cos_id" "$show_all" "$as_json" "$(date +%s)" "${top:-$PWD}" "$(hostname)" <<'PY'
+python3 - "$REGISTRY" "$STATE_DIR" "$cos_id" "$show_all" "$as_json" "$(date +%s)" "${top:-$PWD}" "$(hostname | tr '[:upper:]' '[:lower:]')" <<'PY'
 import json, os, re, sys, subprocess, datetime
 from email.parser import BytesParser
 from email.policy import default as email_policy

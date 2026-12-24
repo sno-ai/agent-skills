@@ -33,7 +33,7 @@ done
 
 readonly REGISTRY="${SNO_PL_REGISTRY:-$HOME/.local/state/pl-registry.tsv}"
 readonly REACH_ROOT="${SNO_REACH_ROOT:-$HOME/.local/state/sno-reach}"
-readonly HOST="${COS_CLAIM_HOST:-$(hostname)}"
+readonly HOST="${COS_CLAIM_HOST:-$(hostname | tr '[:upper:]' '[:lower:]')}"
 readonly PL_LEASE_SECONDS=86400
 
 die() {

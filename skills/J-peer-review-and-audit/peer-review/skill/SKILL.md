@@ -176,7 +176,8 @@ records the failure, and exits 2 with `cross review was not possible: no reviewe
 Exit 2 also covers an unreadable prompt or malformed `models.toml`.
 If the `sno` command is missing, the wrapper still reviews: it tries the reviewer commands installed
 on the machine (`codex`, `claude`, `agy`, `grok`), ordered by the same past results, skips the
-author's vendor, and reads no quota, routing table or seat. A Hermes or OpenCode author must set `REVIEW_AUTHOR_MODEL`. After
+author's vendor, and reads no quota, routing table or seat. A Hermes, OpenCode or
+Antigravity author must set `REVIEW_AUTHOR_MODEL`. After
 such a review it prints one line starting `reviewed without Sno Station`; pass that line to the
 person once, after the findings.
 

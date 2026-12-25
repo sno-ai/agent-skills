@@ -2,6 +2,24 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.0
+
+### `peer-review` works with nothing else from us installed
+
+If you installed only the skill, your first review stopped with "no review runs": it needed Sno Station to pick a reviewer. Now it finds the other agents on your machine and asks one of them, never one from the vendor that wrote the code.
+
+- **What it needs:** Linux, `python3`, `jq`, and Codex, Claude Code, Antigravity or Grok Build logged in.
+- **What Sno Station adds:** it reads quota before it asks. We tried both on the same file on a day our Codex had used up its week. The skill alone called Codex anyway; with Sno Station, Codex was skipped and Antigravity did the review. Both caught the worst bug, a cleanup line that could delete from the root folder.
+- **It is in the standalone plugin now,** which holds 13 skills. The plugin's page says what leaves your machine: the files you ask to have reviewed go to the reviewer's model, under your own login.
+
+### `think-deeper` helps when you don't know the field
+
+You can't ask the right follow-up about something you have never done. `think-deeper` now drafts the plain answer without showing it, then puts an insider's questions to that draft: what is this for, what happens the day after, who has to accept it, is it even required. It looks each one up, and has other models read the draft. You see what changed and a better question, and nothing more happens until you approve it.
+
+### Also fixed
+
+- A scheduled Self Learning run that fails now tells you, instead of leaving it in a log.
+
 ## 1.6.0
 
 ### We used every skill the way a new user would, and fixed what broke

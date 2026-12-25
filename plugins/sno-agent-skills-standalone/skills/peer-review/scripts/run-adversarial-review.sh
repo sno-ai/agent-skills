@@ -749,7 +749,7 @@ else
     AUTHOR_VENDOR=$(normalize_vendor "$AUTHOR_VENDOR")
 fi
 if [[ -z "$AUTHOR_VENDOR" ]]; then
-    log "error: author's model is unknown for $REVIEW_CALLER; no review runs"
+    log "error: author's model is unknown for $REVIEW_CALLER; set REVIEW_AUTHOR_MODEL; no review runs"
     record_refused current-model-unknown "author's model is unknown for $REVIEW_CALLER"
     exit 2
 fi

@@ -46,13 +46,13 @@ test('one session uses its own CLI once, keeping bounded typed context without p
     },
   };
 
-  const result = labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [old, current]);
+  const labels = [...labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [old, current]).values()];
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cli, 'codex');
   assert.match(calls[0].input, /my typed goal/);
   assert.doesNotMatch(calls[0].input, /TOOL-OUTPUT-/);
   assert.ok(calls[0].input.length < 150_000, 'an earlier version cannot dominate the current session');
-  assert.deepEqual(result.writes.map(row => [row.label.decision, row.label.outcome]), [['keep', 'fail']]);
+  assert.deepEqual(labels.map(label => [label.decision, label.outcome]), [['keep', 'fail']]);
 });
 
 test('an unavailable own CLI publishes a persisted keep/unknown decision instead of retrying it tomorrow', () => {
@@ -63,12 +63,12 @@ test('an unavailable own CLI publishes a persisted keep/unknown decision instead
     preflight: () => true,
     spawn() { calls++; throw new BackendError('labeler-unavailable'); },
   };
-  const result = labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [current]);
+  const labels = [...labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [current]).values()];
 
   assert.equal(calls, 1);
-  assert.equal(result.writes.length, 1);
-  assert.deepEqual([result.writes[0].label.decision, result.writes[0].label.outcome], ['keep', 'unknown']);
-  assert.match(result.writes[0].label.reason, /labeler-unavailable/);
+  assert.equal(labels.length, 1);
+  assert.deepEqual([labels[0].decision, labels[0].outcome], ['keep', 'unknown']);
+  assert.match(labels[0].reason, /labeler-unavailable/);
 });
 
 test('invalid model output cannot authorize a drop', () => {
@@ -78,8 +78,8 @@ test('invalid model output cannot authorize a drop', () => {
     preflight: () => true,
     spawn: () => ({ stdout: '{"decision":"drop","outcome":"success"}' }),
   };
-  const result = labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [current]);
+  const labels = [...labelHalf(store, 'run', 'codex', 'codex', [current], backend, [], [current]).values()];
 
-  assert.deepEqual([result.writes[0].label.decision, result.writes[0].label.outcome], ['keep', 'unknown']);
-  assert.match(result.writes[0].label.reason, /invalid-response/);
+  assert.deepEqual([labels[0].decision, labels[0].outcome], ['keep', 'unknown']);
+  assert.match(labels[0].reason, /invalid-response/);
 });

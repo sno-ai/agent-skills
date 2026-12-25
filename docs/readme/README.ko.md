@@ -26,7 +26,7 @@ npx skills add sno-ai/agent-skills
 
 일부 스킬은 실행할 때 Sno Station 프로그램이 필요합니다. 프로그램까지 모두 설치하려면 에이전트에게 `install sno.ai from GitHub: https://sno.ai/install/skills`라고 말하세요.
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 다른 회사의 AI가 새 세션에서 변경 사항을 검토합니다. 리뷰어는 돌아가며 맡고, 지적이 실제 문제로 확인된 리뷰어가 더 자주 뽑힙니다.
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 다른 회사의 AI가 새 세션에서 변경 사항을 검토합니다. 리뷰어는 돌아가며 맡고, 지적이 실제 문제로 확인된 리뷰어가 더 자주 뽑힙니다. 단독으로도 돌아가고, Sno Station이 있으면 할당량부터 확인합니다.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 문제를 푸는 데 필요한 코드만 남기고 불필요한 복잡성을 걷어 냅니다.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 사용 한도에 도달하기 전에 다른 에이전트에게 작업과 이어서 진행할 커밋을 넘깁니다.
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 요청의 전제를 확인하고 더 구체적인 요청문을 제안한 뒤 승인을 기다립니다.
@@ -232,13 +232,25 @@ curl -fsSL https://sno.ai/install/skills | sh
 아래 프롬프트 중 하나를 복사 버튼으로 복사해 에이전트 채팅창에 붙여 넣으세요. 에이전트가 스킬을
 찾아서 설치합니다. 파일을 직접 내려받거나 복사할 필요는 없습니다.
 
-**`peer-review`** 스킬은 다른 모델 벤더의 리뷰어로 코드, 계획, 문서를 검토합니다. Sno Station
-프로그램과 로그인된 리뷰어가 필요합니다. 프롬프트가 이 의존성부터 확인합니다.
+**`peer-review`** 스킬은 다른 모델 벤더의 리뷰어로 코드, 계획, 문서를 검토합니다. Linux에서는
+단독으로도 돌아갑니다. `python3`와 `jq`, 그리고 로그인된 다른 벤더의 에이전트 하나가 필요합니다.
+나머지는 Sno Station이 더해 줍니다.
+
+| | 스킬만 설치 | Sno Station과 함께 |
+|---|---|---|
+| **리뷰할 수 있는 에이전트** | Codex, Claude Code, Antigravity, Grok Build | 이 넷에 OpenCode와 Hermes Agent까지, 순서도 직접 정할 수 있음 |
+| **할당량** | 읽지 않음. 시도해 봐야 앎 | 먼저 읽고, 남은 게 없는 에이전트는 건너뜀 |
+| **리뷰가 끝난 뒤** | 이어서 직접 진행 | 한도에 걸려 멈추기 전에 다른 에이전트에게 넘기고, 정해진 시간마다 점검도 함 |
+
+2026년 12월 24일, Codex 주간 한도를 다 쓴 상태에서 같은 파일로 두 방식을 모두 돌려 봤습니다. 스킬만
+설치했을 때는 그래도 Codex를 불렀습니다. Sno Station과 함께일 때는 Codex를 건너뛰고 Antigravity가
+리뷰했습니다. 가장 위험한 버그는 둘 다 잡았습니다. 루트 폴더부터 지울 수도 있는 정리 명령 한 줄이었습니다.
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** 스킬은 에이전트가 코드를 덜 쓰고 쓸데없는 복잡도를 걷어 내게 돕습니다. Sno Station
@@ -285,7 +297,7 @@ codex plugin add sno-agent-skills@sno-ai
 ```
 
 `sno-agent-skills`에는 모든 스킬이 들어 있습니다. 대부분 Sno Station 프로그램을 호출하니 Sno Station도
-같이 설치하세요. Sno Station 없이 돌아가는 스킬 12개만 원한다면 대신
+같이 설치하세요. Sno Station 없이 돌아가는 스킬 13개만 원한다면 대신
 `sno-agent-skills-standalone@sno-ai`를 설치하세요.
 
 ## 스킬 사용법

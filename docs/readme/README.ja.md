@@ -26,7 +26,7 @@ npx skills add sno-ai/agent-skills
 
 一部のスキルの実行には Sno Station のプログラムが必要です。プログラムも含めてすべて入れるには、エージェントに `install sno.ai from GitHub: https://sno.ai/install/skills` と伝えてください。
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 別のベンダーの AI が新しいセッションで変更をレビューします。レビュアーは交代制で、指摘が本物だったレビュアーほど多く選ばれます。
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 別のベンダーの AI が新しいセッションで変更をレビューします。レビュアーは交代制で、指摘が本物だったレビュアーほど多く選ばれます。単体で動きます。Sno Station があれば、先に利用枠を確認します。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 問題の解決に必要なコードを残し、余計な複雑さを取り除きます。
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 利用上限に達する前に、作業内容と再開するコミットを別のエージェントに引き継ぎます。
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 依頼の前提を確かめ、より具体的な依頼文を提案して、あなたの承認を待ちます。
@@ -233,12 +233,24 @@ curl -fsSL https://sno.ai/install/skills | sh
 スキルを探してインストールするのはエージェントの仕事です。ファイルを自分でダウンロードしたりコピーしたりする必要はありません。
 
 **`peer-review`** は、別のモデルベンダーのレビュアーがコード、計画、ドキュメントをチェックするスキルです。
-Sno Station のプログラムと、ログイン済みのレビュアーが必要です。プロンプトがまずこの依存関係を確認します。
+Linux なら単体で動きます。必要なのは `python3` と `jq`、それにログイン済みの別ベンダーのエージェントひとつです。
+Sno Station を入れると、できることが増えます。
+
+| | スキルだけ | Sno Station と一緒に |
+|---|---|---|
+| **レビューできるエージェント** | Codex、Claude Code、Antigravity、Grok Build | この 4 つに OpenCode と Hermes Agent が加わり、順番も自分で決められる |
+| **利用枠** | 確認しない。試してみて初めてわかる | 先に確認し、残っていないエージェントは飛ばす |
+| **レビューのあと** | 続きは自分で進める | 上限で止まる前に別のエージェントへ引き継げる。定期チェックもできる |
+
+2026 年 12 月 24 日、Codex の週間上限を使い切った状態で、同じファイルを両方のやり方で試しました。
+スキルだけのときは、それでも Codex を呼び出しました。Sno Station と一緒のときは Codex を飛ばし、
+Antigravity がレビューしました。いちばん危ないバグは両方とも見つけています。ルートフォルダーから削除しかねない、後片付けの 1 行です。
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** は、エージェントに書くコードを減らさせ、不要な複雑さを取り除かせるスキルです。
@@ -285,7 +297,7 @@ codex plugin add sno-agent-skills@sno-ai
 ```
 
 `sno-agent-skills` には全スキルが入っています。ほとんどのスキルが Sno Station のプログラムを呼び出すので、
-Sno Station も一緒に入れてください。Sno Station なしで動く 12 個のスキルだけが欲しい場合は、代わりに
+Sno Station も一緒に入れてください。Sno Station なしで動く 13 個のスキルだけが欲しい場合は、代わりに
 `sno-agent-skills-standalone@sno-ai` を入れてください。
 
 ## スキルの使い方

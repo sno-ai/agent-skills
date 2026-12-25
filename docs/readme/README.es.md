@@ -26,7 +26,7 @@ Ejecuta estos comandos en la carpeta de tu proyecto, o añade `-g` para instalar
 
 Algunas skills necesitan programas de Sno Station para funcionar. Para instalarlas todas con sus programas, dile a tu agente `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Una IA de otro proveedor revisa tu cambio en una sesión nueva. Los revisores se turnan, y se elige más a menudo a quienes encuentran problemas que resultan reales.
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Una IA de otro proveedor revisa tu cambio en una sesión nueva. Los revisores se turnan, y se elige más a menudo a quienes encuentran problemas que resultan reales. Funciona por sí sola; con Sno Station mira antes la cuota.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Conserva el código que resuelve el problema y elimina la complejidad innecesaria.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Otro agente recibe la tarea y el commit exacto antes de que se agote la cuota.
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — El agente comprueba los supuestos de tu petición y te propone una versión más precisa para que la apruebes.
@@ -248,12 +248,24 @@ Usa el botón de copiar en cualquiera de los prompts de abajo y pégalo en el ch
 Tu agente encuentra e instala la skill; no tienes que descargar ni copiar archivos tú mismo.
 
 **`peer-review`** revisa código, planes y documentos con un revisor de otro proveedor de modelos.
-Necesita programas de Sno Station y un revisor con la sesión iniciada. El prompt comprueba esas dependencias primero.
+En Linux funciona por sí sola: necesita `python3`, `jq` y un agente de otro proveedor con la sesión iniciada.
+Sno Station añade el resto.
+
+| | Solo la skill | Con Sno Station |
+|---|---|---|
+| **Quién puede revisar** | Codex, Claude Code, Antigravity y Grok Build | Esos cuatro, más OpenCode y Hermes Agent, en el orden que tú quieras |
+| **Cuota** | No se consulta; se descubre al intentarlo | Se consulta primero; se salta al agente que ya no tiene cuota |
+| **Después de la revisión** | Sigues tú | Los agentes pueden pasarse el trabajo antes de que un límite lo pare, y hacer comprobaciones programadas |
+
+El 24 de diciembre de 2026 probamos las dos formas con el mismo archivo, cuando nuestro Codex había agotado su
+límite semanal. La skill sola llamó a Codex de todos modos. Con Sno Station, se saltó Codex y revisó
+Antigravity. Las dos encontraron el peor bug: una línea de limpieza que podía borrar desde la carpeta raíz.
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** ayuda a tu agente a escribir menos código y quitar complejidad innecesaria.
@@ -300,7 +312,7 @@ codex plugin add sno-agent-skills@sno-ai
 ```
 
 `sno-agent-skills` trae todas las skills; la mayoría llama a programas de Sno Station, así que instala Sno Station también.
-Si solo quieres las 12 skills que funcionan sin Sno Station, instala `sno-agent-skills-standalone@sno-ai` en su lugar.
+Si solo quieres las 13 skills que funcionan sin Sno Station, instala `sno-agent-skills-standalone@sno-ai` en su lugar.
 
 ## Las skills en detalle
 

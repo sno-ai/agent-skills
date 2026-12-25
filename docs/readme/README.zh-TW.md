@@ -26,7 +26,7 @@ npx skills add sno-ai/agent-skills
 
 有些技能執行時會用到 Sno Station 的程式。想把所有技能和配套程式一起裝好，就跟 agent 說 `install sno.ai from GitHub: https://sno.ai/install/skills`。
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 請另一家廠商的 AI 在新對話裡審查你的修改。審查者輪流上場，誰找出的問題屬實，誰就更常被選中。
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 請另一家廠商的 AI 在新對話裡審查你的修改。審查者輪流上場，誰找出的問題屬實，誰就更常被選中。單獨裝就能用；搭配 Sno Station，會先看額度再派工。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 留下能解決問題的程式碼，刪掉多餘的部分。
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 在額度用完前把任務交給另一個 agent，告訴它從哪個 commit 接手。
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 先確認你提出需求時的假設，再把需求改寫得更具體，等你確認。
@@ -208,12 +208,23 @@ curl -fsSL https://sno.ai/install/skills | sh
 agent 會自己找到並安裝技能，你不用自己下載或複製檔案。
 
 **`peer-review`** 找另一家模型廠商的審查者，幫你檢查程式碼、計畫和文件。
-它需要 Sno Station 的程式，以及一個已登入的審查者。這段提示會先檢查這些相依項目。
+在 Linux 上單獨裝就能用，需要 `python3`、`jq`，再加一個已登入、來自別家廠商的 agent。裝上 Sno Station，還能多做這些：
+
+| | 只裝這個技能 | 搭配 Sno Station |
+|---|---|---|
+| **誰能來審** | Codex、Claude Code、Antigravity、Grok Build | 這四個，再加上 OpenCode 和 Hermes Agent，先後順序由你決定 |
+| **額度** | 不看，試了才知道還有沒有 | 先看額度，用完的直接跳過 |
+| **審完之後** | 後面的事你自己接著做 | 快到額度上限時，agent 能把工作交給下一個；還能定時檢查 |
+
+2026 年 12 月 24 日，我們拿同一個檔案兩種都跑了一遍，當時我們的 Codex 這週額度已經用完。
+只裝技能的那次，照樣去找了 Codex；搭配 Sno Station 的那次，跳過 Codex，改由 Antigravity 來審。
+最要命的那個 bug 兩次都抓到了：一行清理指令，可能從根目錄開始刪檔案。
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** 幫 agent 少寫程式碼、拿掉不必要的複雜度。
@@ -259,7 +270,7 @@ codex plugin add sno-agent-skills@sno-ai
 ```
 
 `sno-agent-skills` 包含所有技能；其中大多數會呼叫 Sno Station 的程式，所以 Sno Station 也要一起裝。
-如果只想要不靠 Sno Station 就能跑的那 12 個技能，改裝 `sno-agent-skills-standalone@sno-ai`。
+如果只想要不靠 Sno Station 就能跑的那 13 個技能，改裝 `sno-agent-skills-standalone@sno-ai`。
 
 ## 技能詳解
 

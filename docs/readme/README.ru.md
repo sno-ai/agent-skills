@@ -26,7 +26,7 @@ npx skills add sno-ai/agent-skills
 
 Некоторым навыкам для работы нужны программы Sno Station. Чтобы установить все навыки вместе с программами, скажите агенту `install sno.ai from GitHub: https://sno.ai/install/skills`.
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — ИИ другого поставщика проверяет ваши изменения в новом сеансе. Ревьюеры чередуются, и чаще выбирают тех, чьи замечания подтверждаются.
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — ИИ другого поставщика проверяет ваши изменения в новом сеансе. Ревьюеры чередуются, и чаще выбирают тех, чьи замечания подтверждаются. Работает и сам по себе; с Sno Station сначала проверяется квота.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Оставьте код, который решает задачу, и уберите лишнюю сложность.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Другой агент получит задачу и точный коммит для продолжения работы до того, как закончится квота.
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Агент проверит ваши предположения и предложит вам утвердить более точную формулировку запроса.
@@ -240,13 +240,24 @@ curl -fsSL https://sno.ai/install/skills | sh
 поставит навык; ничего скачивать или копировать руками не нужно.
 
 **`peer-review`** проверяет код, планы и документы руками ревьюера от другого вендора моделей.
-Ему нужны программы Sno Station и ревьюер, в котором выполнен вход. Промпт сначала проверяет эти
-зависимости.
+В Linux он работает и сам по себе: нужны `python3`, `jq` и один агент другого вендора, в котором выполнен вход.
+Остальное добавляет Sno Station.
+
+| | Только навык | С Sno Station |
+|---|---|---|
+| **Кто может ревьюить** | Codex, Claude Code, Antigravity, Grok Build | Эти четыре, а ещё OpenCode и Hermes Agent, в порядке, который можно задать самому |
+| **Квота** | Не читается; выясняется при попытке | Читается заранее; агент, у которого ничего не осталось, пропускается |
+| **После ревью** | Дальше вы сами | Агенты могут передать работу, пока её не остановил лимит, и запускать проверки по расписанию |
+
+24 декабря 2026 года мы проверили оба варианта на одном файле, когда наш Codex исчерпал недельный лимит.
+Навык сам по себе всё равно вызвал Codex. С Sno Station Codex был пропущен, и ревью сделал Antigravity.
+Самый опасный баг нашли оба: строку очистки, которая могла удалять файлы, начиная с корневой папки.
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** помогает агенту писать меньше кода и выкидывать лишнюю сложность. Работает и
@@ -293,7 +304,7 @@ codex plugin add sno-agent-skills@sno-ai
 ```
 
 В `sno-agent-skills` входят все навыки; большинство из них вызывают программы Sno Station, так что
-поставьте и её. Если нужны только 12 навыков, которые работают без Sno Station, ставьте вместо этого
+поставьте и её. Если нужны только 13 навыков, которые работают без Sno Station, ставьте вместо этого
 `sno-agent-skills-standalone@sno-ai`.
 
 ## Подробнее о навыках

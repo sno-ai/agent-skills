@@ -26,7 +26,7 @@ npx skills add sno-ai/agent-skills
 
 有些技能运行时会用到 Sno Station 的程序。想把所有技能和配套程序一起装好，就对 agent 说 `install sno.ai from GitHub: https://sno.ai/install/skills`。
 
-- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 让另一家厂商的 AI 在新对话里审你的改动。审查者轮着上，谁找出的问题属实，谁就更常被选中。
+- [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 让另一家厂商的 AI 在新对话里审你的改动。审查者轮着上，谁找出的问题属实，谁就更常被选中。单装就能用；配上 Sno Station，会先看额度再派活。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 留下能解决问题的代码，删掉多余的部分。
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 在额度用完前把任务交给另一个 agent，告诉它从哪次提交接着做。
 - [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 先核实你提要求时的假设，再把要求改写得更具体，等你确认。
@@ -177,12 +177,21 @@ curl -fsSL https://sno.ai/install/skills | sh
 
 点下面任意一段提示词的复制按钮，粘进 agent 的对话框。agent 自己会找到并装好这个技能，你不用手动下载或复制文件。
 
-**`peer-review`** 请另一家模型厂商的审查者来检查代码、计划和文档。它需要 Sno Station 的程序和一个已登录的审查者。这段提示词会先检查这些依赖。
+**`peer-review`** 请另一家模型厂商的审查者来检查代码、计划和文档。在 Linux 上单独装就能用，需要 `python3`、`jq`，再加一个已登录的、别家厂商的 agent。装上 Sno Station，还能多做这些：
+
+| | 只装这个技能 | 配上 Sno Station |
+|---|---|---|
+| **谁能来审** | Codex、Claude Code、Antigravity、Grok Build | 这四个，再加 OpenCode 和 Hermes Agent，先后顺序你说了算 |
+| **额度** | 不看，试了才知道还有没有 | 先看额度，用完的直接跳过 |
+| **审完以后** | 后面的事你自己接着做 | 快到额度上限时，agent 能把活交给下一个；还能定时检查 |
+
+2026 年 12 月 24 日，我们拿同一个文件两种都跑了一遍，当时我们的 Codex 这周额度已经用完。只装技能的那次，照样去找了 Codex；配上 Sno Station 的那次，跳过 Codex，换 Antigravity 来审。最要命的那个 bug 两次都抓到了：一行清理命令，可能从根目录开始删文件。
 
 ```text
 Install the peer-review skill for this project with this command:
 npx -y skills add sno-ai/agent-skills --skill peer-review -y
-Then check its dependencies and tell me what is missing before installing anything else.
+Then check that an agent from another vendor is installed and logged in, and tell me what is missing
+before installing anything else.
 ```
 
 **`less-is-more`** 帮你的 agent 少写代码，砍掉不必要的复杂度。不装 Sno Station 也能用。
@@ -221,7 +230,7 @@ codex plugin marketplace add sno-ai/agent-skills
 codex plugin add sno-agent-skills@sno-ai
 ```
 
-`sno-agent-skills` 包含全部技能；其中大多数会调用 Sno Station 的程序，所以 Sno Station 也得装上。如果只要那 12 个不依赖 Sno Station 的技能，改装 `sno-agent-skills-standalone@sno-ai`。
+`sno-agent-skills` 包含全部技能；其中大多数会调用 Sno Station 的程序，所以 Sno Station 也得装上。如果只要那 13 个不依赖 Sno Station 的技能，改装 `sno-agent-skills-standalone@sno-ai`。
 
 ## 技能详解
 

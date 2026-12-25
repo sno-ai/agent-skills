@@ -1,7 +1,7 @@
 {
   "name": "sno-agent-skills-standalone",
   "version": "1.0.202612250631",
-  "description": "Twelve skills from Sno Agent Skills for review, intent checks, end-to-end triage, work briefs, Shell, TypeScript, Python and Rust coding, and test writing that run without Sno Station programs or hooks.",
+  "description": "Thirteen skills from Sno Agent Skills for review by another vendor's model, intent checks, end-to-end triage, work briefs, Shell, TypeScript, Python and Rust coding, and test writing that run without Sno Station programs or hooks.",
   "author": {
     "name": "Sno Agent Skills contributors",
     "url": "https://github.com/sno-ai/agent-skills"
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Sno Agent Skills",
     "shortDescription": "Review, intent checks, coding",
-    "longDescription": "Twelve skills that work on their own, with no Sno Station programs, no hooks and no account. less-is-more writes the least code that works and cuts what an agent over-built. owner-intent-audit checks plans, tests or code against what the owner actually asked for. agentic-walkthrough proves that a reported run caused its real effect. first-principles-review challenges a product idea or design before it becomes code. e2e-environment-preflight and e2e-red-triage check an end-to-end run's environment and sort a failure into product defect or environment fault. charter writes the brief that tells an executor what to deliver. shellscript-coder, ts-coder, python-coder and rust-coder write production code that fits the repository, and test-writer writes tests that can fail when the code is wrong. Nothing in this plugin sends data anywhere, calls a remote service, or installs packages.",
+    "longDescription": "Thirteen skills that work on their own, with no Sno Station programs, no hooks and no Sno account. peer-review has another vendor's agent on your machine review your change; it needs Linux, python3, jq and that agent logged in. less-is-more writes the least code that works and cuts what an agent over-built. owner-intent-audit checks plans, tests or code against what the owner actually asked for. agentic-walkthrough proves that a reported run caused its real effect. first-principles-review challenges a product idea or design before it becomes code. e2e-environment-preflight and e2e-red-triage check an end-to-end run's environment and sort a failure into product defect or environment fault. charter writes the brief that tells an executor what to deliver. shellscript-coder, ts-coder, python-coder and rust-coder write production code that fits the repository, and test-writer writes tests that can fail when the code is wrong. peer-review sends the files you ask it to review to that vendor's model, under your own login. The other twelve skills send your files nowhere; e2e-environment-preflight contacts only the services and hosts your own tests need. Nothing in this plugin installs packages.",
     "developerName": "sno.ai",
     "category": "Developer Tools",
     "capabilities": [

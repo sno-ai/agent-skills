@@ -90,6 +90,7 @@ call must satisfy the shared Sno GPU request contract in the skill library's `sk
   next entry even when today's reflection already succeeded.
 - `sno rem-reflect run --trigger timer|manual` — records what started the run; the scheduled daily
   job passes `timer` (see Owner actions), a hand-typed run defaults to `manual`.
+  When a `--trigger timer` run fails, also when node was killed, it sends one `sno reach notify` failure notice.
 - `sno rem-reflect run --now <timestamp>` — use a specified timestamp for a directly invoked
   acceptance run; the scheduled command remains `sno rem-reflect run --trigger timer`.
 - `sno rem-reflect accept|reject|tbd <id>` — apply the owner's decision locally to a staged skill

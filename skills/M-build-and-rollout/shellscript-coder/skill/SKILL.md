@@ -1,6 +1,6 @@
 ---
 name: shellscript-coder
-description: "Use before writing, fixing or refactoring any shell script (.sh), small fixes and new files included: command-line tools, process wrappers, and Git or infrastructure helpers. Not for test files alone (test-writer), or for explaining or reviewing code."
+description: "Load before the first edit to any shell script (.sh), even a one-line fix, and before creating one. How to write, fix and refactor shell scripts: command-line tools, process wrappers, and Git or infrastructure helpers. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

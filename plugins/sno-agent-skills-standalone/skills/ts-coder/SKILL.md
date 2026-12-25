@@ -1,6 +1,6 @@
 ---
 name: ts-coder
-description: "Use before writing, fixing or refactoring any TypeScript (.ts, .tsx), small fixes and new files included: React, strict types, APIs and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
+description: "Load before the first edit to any TypeScript file (.ts, .tsx), even a one-line fix, and before creating one. How to write, fix and refactor TypeScript: React, strict types, APIs and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

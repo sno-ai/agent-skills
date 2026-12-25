@@ -1,6 +1,6 @@
 ---
 name: rust-coder
-description: "Use before writing, fixing or refactoring any Rust (.rs, Cargo.toml), small fixes and new files included: crates, services, async code, FFI and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
+description: "Load before the first edit to any Rust file (.rs, Cargo.toml), even a one-line fix, and before creating one. How to write, fix and refactor Rust: crates, services, async code, FFI and migrations. Not for test files alone (test-writer), or for explaining or reviewing code."
 requires:
   programs: []
   harness:

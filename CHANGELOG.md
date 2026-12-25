@@ -16,6 +16,10 @@ Before Self Learning looks for lessons, it asks the agent that ran a session how
 
 If you accepted a Self Learning lesson that changes a skill, that skill now gets updates and keeps your lesson. 1.6.0 listed this as not fixed yet. Run `sno update` to get it.
 
+## 1.7.2
+
+Use the task reference to see where your agents left off and read their final review. If an agent leaves, its saved progress gives a replacement a place to start.
+
 ## 1.7.0
 
 ### `peer-review` works with nothing else from us installed

@@ -112,6 +112,60 @@ test('an already-harvested session with an unchanged mtime is not re-read on the
 });
 
 // Verdict line is stored without an outcome or label file.
+// Claude Code continues a copy of an open conversation (a timed task, a fork): the copy's file starts with the
+// original's messages, each with its own uuid and time, under the copy's session id.
+test('a copied conversation is stored without the messages another conversation already holds', () => {
+  const config = fixtureConfig({ claude_root: tmp('croot'), codex_root: tmp('xroot') });
+  const store = tmp('store');
+  const day = Date.parse('2026-09-02T00:00:00Z');
+  const said = (id: string, name: string, minute: number) => ({ ...claudeUser('/nowhere', id, `text ${name}`,
+    new Date(day + minute * 60_000).toISOString()), uuid: name });
+  const names = (session: string, version = 1) => (JSON.parse(readFileSync(
+    join(store, 'raw', 'u', 'user-level', 'claude-code', `${session}.v${version}.json`), 'utf8')).records as StoredRecord[])
+    .map(item => [item.line_number, item.source_line, item.record.uuid]);
+  const original = (id: string) => [said(id, 'a', 0), said(id, 'b', 1)];
+  const state = emptyState();
+  writeClaudeSession(config.claude_root, 's', 'original', original('original'), day + 2 * 60_000);
+  harvest(store, config, state, 'u', new Date(day + DAY / 2));
+
+  // The next night: a copy with something new, a copy with nothing new, a second copy of the first copy, and the
+  // original itself, which went on after the first copy had repeated its line c.
+  writeClaudeSession(config.claude_root, 's', 'copy', [...original('copy'), said('copy', 'c', 800), said('copy', 'new', 801)], day + 802 * 60_000);
+  writeClaudeSession(config.claude_root, 's', 'empty-copy', original('empty-copy'), day + 803 * 60_000);
+  writeClaudeSession(config.claude_root, 's', 'copy-of-copy', [...original('copy-of-copy'), said('copy-of-copy', 'new', 801), said('copy-of-copy', 'newer', 804)], day + 805 * 60_000);
+  writeClaudeSession(config.claude_root, 's', 'original', [...original('original'), said('original', 'c', 800), said('original', 'd', 806)], day + 807 * 60_000);
+  const night = harvest(store, config, state, 'u', new Date(day + 1.5 * DAY));
+
+  assert.deepEqual(names('original'), [[2, 1, 'a'], [3, 2, 'b']]);
+  assert.deepEqual(names('copy'), [[2, 3, 'c'], [3, 4, 'new']]);
+  assert.deepEqual(names('copy-of-copy'), [[2, 4, 'newer']]);
+  assert.deepEqual(names('original', 2), [[2, 4, 'd']]);
+  assert.deepEqual(night.traces.map(trace => trace.session_id), ['copy', 'copy-of-copy', 'original'], 'a copy with nothing new is not stored');
+  assert.deepEqual(harvest(store, config, state, 'u', new Date(day + 1.6 * DAY)).traces, []);
+});
+
+// A conversation the user wants kept out of the store has an empty stored version marked `excluded`. Its text is not in
+// the store, so its messages are known from its own file, which keeps growing after the mark was set.
+test('a copy of an excluded conversation is not stored, not even its new messages', () => {
+  const config = fixtureConfig({ claude_root: tmp('croot'), codex_root: tmp('xroot') });
+  const store = tmp('store');
+  const day = Date.parse('2026-09-02T00:00:00Z');
+  const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const said = (session: string, n: number) => ({ ...claudeUser('/nowhere', session, `text ${n}`,
+    new Date(day + n * 60_000).toISOString()), uuid: id(n) });
+  const path = writeClaudeSession(config.claude_root, 's', 'private', [said('private', 1), said('private', 2)], day + 10 * 60_000);
+  const folder = join(store, 'raw', 'u', 'user-level', 'claude-code');
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'private.v1.json'), `${JSON.stringify({ user_id: 'u', agent_id: 'claude-code', project_id: 'user-level',
+    trace_id: 'private.v1', session_id: 'private', version: 1, source_path: path, source_line_range: [1, 1_000_000_000],
+    source_mtime: day, excluded: true }).slice(0, -1)},"records":[\n]}\n`);
+  writeClaudeSession(config.claude_root, 's', 'copy', [said('copy', 2), said('copy', 3)], day + 11 * 60_000);
+  writeClaudeSession(config.claude_root, 's', 'other', [said('other', 4)], day + 12 * 60_000);
+  const { traces, log } = harvest(store, config, emptyState(), 'u', new Date(day + DAY));
+  assert.deepEqual(traces.map(trace => trace.session_id), ['other']);
+  assert.ok(log.some(line => line.includes('copy.jsonl: copy of an excluded conversation; not stored')));
+});
+
 test('a codex_exec verdict line is recorded with its line number and no outcome/label', () => {
   const config = fixtureConfig({ claude_root: tmp('c'), codex_root: tmp('x') });
   const store = tmp('store');

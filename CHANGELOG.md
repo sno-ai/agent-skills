@@ -2,6 +2,20 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.1
+
+### Self Learning learns from your Grok sessions again
+
+Before Self Learning looks for lessons, it asks the agent that ran a session how that session went. Grok mostly answered that it was about to do it, and stopped there, so most Grok sessions got no result. Now they get one.
+
+- **Grok can only read files while it does this.** It no longer gets the services connected to your Grok account, such as mail or a drive.
+- **Special spaces no longer cost a session its result.** macOS puts a special space in times like "3:00 PM". Claude quoted it with a normal one, and the quote was refused as not in the session.
+- **The log says why.** When a session gets no result, the line in the run's log on your machine now gives the reason.
+
+### Fixed in `sno` 1.8.1
+
+If you accepted a Self Learning lesson that changes a skill, that skill now gets updates and keeps your lesson. 1.6.0 listed this as not fixed yet. Run `sno update` to get it.
+
 ## 1.7.0
 
 ### `peer-review` works with nothing else from us installed

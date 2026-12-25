@@ -83,3 +83,22 @@ test('invalid model output cannot authorize a drop', () => {
   assert.deepEqual([labels[0].decision, labels[0].outcome], ['keep', 'unknown']);
   assert.match(labels[0].reason, /invalid-response/);
 });
+
+test('the run log says why an answer was refused, on one short line, and the label keeps only the reason', () => {
+  const current = trace(1, [rec(2, 'user', 'do the task'), rec(3, 'assistant', 'answer')]);
+  const answer = { decision: 'keep', outcome: 'success', reason: 'r', evidence: [], key_ranges: [], notes: '' };
+  const refuse = (stdout: string): string => {
+    const log: string[] = [];
+    const [label] = labelHalf(stored(current), 'run', 'codex', 'codex', [current],
+      { preflight: () => true, spawn: () => ({ stdout }) }, log, [current]).values();
+    // The reason is uploaded with the session; the detail can hold a piece of the answer.
+    assert.equal(label.reason, 'labeler-invalid-response');
+    return log.find(line => line.startsWith('s.v1: ')) ?? '';
+  };
+  assert.match(refuse('I will record the label.'), /^s\.v1: labeler-invalid-response \(.*JSON object missing.*\); labeler_codex$/);
+  const quote = { trace_id: 's.v1', line_start: 3, line_end: 3, quote: 'never said' };
+  assert.match(refuse(JSON.stringify({ ...answer, evidence: [quote] })), /evidence quote absent.*\); labeler_codex$/);
+  const long = refuse(JSON.stringify({ ...answer, [`two\nlines ${'x'.repeat(400)}`]: 1 }));
+  assert.match(long, /two lines x+; labeler_codex$/);
+  assert.ok(long.length < 260, String(long.length));
+});

@@ -142,7 +142,9 @@ export function labelHalf(store: string, runId: string, half: Harness | null, cl
       if (!(error instanceof BackendError) && !(error instanceof CeilingReached)) throw error;
       const reason = error instanceof BackendError ? error.reason : error.ceiling;
       label = { decision: 'keep', outcome: 'unknown', reason, evidence: [], key_ranges: [], labeled_by: selectedCli, model: '' };
-      log.push(`${trace.trace_id}: ${label.reason}; labeler_${selectedCli}`);
+      // The message adds the detail, which can hold a piece of the answer: it goes to the log, never into the label, whose reason is uploaded.
+      const why = error instanceof BackendError ? error.message.replace(/\s+/g, ' ').slice(0, 230) : reason;
+      log.push(`${trace.trace_id}: ${why}; labeler_${selectedCli}`);
     }
     writeJson(path, label);
     labels.set(key, label); working.set(key, label);

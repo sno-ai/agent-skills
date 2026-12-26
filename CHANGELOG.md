@@ -2,6 +2,16 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.7
+
+### The skills' scripts run on a Mac
+
+A Mac comes with a Bash from 2007 and without some tools that Linux has. Many of our scripts need newer ones, so they stopped with an error on a Mac where you had not installed those yourself.
+
+- **Run `sno update`.** Since version 1.10.0, `sno` brings the tools that are missing. The scripts find them there, and nothing you already have on your Mac changes.
+- **Without them you get one clear line.** It says what is missing and what to run.
+- **How far we tested.** All 30 scripts that needed this start with the Mac's own Bash. Six of them have also passed their full tests on a Mac. Tell us if another one fails.
+
 ## 1.7.6
 
 ### `catch-report` reads a whole week in minutes

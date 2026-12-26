@@ -290,7 +290,8 @@ collect() { # <agent> <dir>
     grok) rows="$ROWS_GROK"; only=(-path '*/agent-transcripts/*/*'); pick="$SKIP_ONESHOT | $PICK" ;;
     # Gemini rows need the whole file (-s): steps and messages are rewritten in place.
     gemini) rows="$ROWS_GEMINI"; whole=1
-      only=( \( -path '*/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl' -o -path '*/tmp/*/chats/session-*.jsonl' \) ) ;;
+      # and a whole file is held in memory, so very large ones are left out.
+      only=( -size -60M \( -path '*/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl' -o -path '*/tmp/*/chats/session-*.jsonl' \) ) ;;
   esac
   while IFS= read -r -d '' f; do
     case "$agent" in claude) sessions_claude=$((sessions_claude + 1)) ;; codex) sessions_codex=$((sessions_codex + 1)) ;; cursor) sessions_cursor=$((sessions_cursor + 1)) ;; gemini) sessions_gemini=$((sessions_gemini + 1)) ;; grok) sessions_grok=$((sessions_grok + 1)) ;; esac
@@ -300,7 +301,7 @@ collect() { # <agent> <dir>
     if (( files > jobs )); then wait -n || true; fi
   # The UTC suffix: BSD find (macOS) cannot read the T form and silently matches wrongly, and GNU find
   # would otherwise read the time as local.
-  done < <(find "$dir" -type f ${only[@]+"${only[@]}"} -name '*.jsonl' -newermt "${cutoff/T/ } UTC" -size -60M -print0 2>/dev/null | sort -z)
+  done < <(find "$dir" -type f ${only[@]+"${only[@]}"} -name '*.jsonl' -newermt "${cutoff/T/ } UTC" -print0 2>/dev/null | sort -z)
   wait || true
   # Claude Code continues a conversation as a copy in a file of its own, so one message can be in many files.
   (( files == 0 )) || cat -- "$work/$agent".* | jq -s -c 'reduce .[] as $m ({seen: {}, out: []};

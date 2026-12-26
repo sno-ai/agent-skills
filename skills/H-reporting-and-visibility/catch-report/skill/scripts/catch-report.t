@@ -503,6 +503,14 @@ status="$(run self --since 2026-09-20 --claude-dir "$root/copies" --codex-dir "$
 has 'Looked at: 4 sessions' && has 'error): 4; judged: 4' || fail 'a message that three copies repeat is one moment, and what each copy adds counts'
 ok 'self: a message repeated by copies of a conversation is counted once'
 
+# the longest conversations hold the most work: size is no reason to pass one over
+mkdir -p "$root/long/p"
+{ said u1 'My mistake: I broke the long import.'; head -c 62000000 /dev/zero | tr '\0' x; printf '\n'; } >"$root/long/p/long.jsonl"
+status="$(run self --since 2026-09-20 --claude-dir "$root/long" --codex-dir "$root/none" --agent claude --limit 5 --stats "$root/stats.jsonl")"
+has 'Looked at: 1 sessions' && has 'error): 1; judged: 1' || fail 'a conversation over 60 MB is read'
+rm -r -- "$root/long"
+ok 'self: a conversation over 60 MB is read'
+
 # an admission long after the user's correction: the model must still see the user's message
 mkdir -p "$root/attr/p"
 {

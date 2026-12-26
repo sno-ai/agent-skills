@@ -79,8 +79,9 @@ if [[ "$lane" != all ]]; then
   suffix+="-$lane"
   heartbeat+="-$lane"
 fi
-# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
-host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
+# Without `host` in this Reach, or without Sno Station, `sno` prints help here, so only a host name counts.
+host="$(sno reach host 2>/dev/null)" || true
+[[ "$host" =~ ^[a-z0-9][a-z0-9.-]*$ ]] || host="$(hostname | tr '[:upper:]' '[:lower:]')"
 address="pl.$suffix@$host"
 staging=''
 trap '[[ -z "$staging" ]] || rm -f -- "$staging"' EXIT

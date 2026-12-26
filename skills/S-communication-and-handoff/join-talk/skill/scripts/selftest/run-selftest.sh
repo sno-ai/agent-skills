@@ -212,7 +212,14 @@ out="$(cd "$REPO" && env -i HOME="$FAKE_HOME" PATH="$WORK/hostbin:$FAKE_HOME/bin
 [[ $rc -eq 0 && "$out" == 'joined my-repo-v2.agent@my-pc' ]] || fail "my_pc: rc=$rc out=$out $(cat "$WORK/mypc.err")"
 pass 'the name Reach gives this computer is used in the address'
 
-# 6c. The same with the installed Reach, in a mailbox folder of its own: join, then get a card.
+# 6c. Without Sno Station `sno reach host` prints the general help and still exits 0.
+rc=0
+out="$(cd "$REPO" && env -i HOME="$FAKE_HOME" PATH="$FAKE_HOME/bin:$PATH" TMUX_PANE='%7' JOIN_SELFTEST_LOG="$LOG" \
+  JOIN_SELFTEST_REACH_HOST=$'The Sno command line\n' bash "$JOIN" 2>"$WORK/nohost.err")" || rc=$?
+[[ $rc -eq 0 && "$out" == "joined my-repo-v2.agent@$host" ]] || fail "help instead of a host name: rc=$rc out=$out"
+pass 'help text is not taken for the name of this computer'
+
+# 6d. The same as 6b with the installed Reach, in a mailbox folder of its own: join, then get a card.
 if command -v tmux >/dev/null && sno reach host >/dev/null 2>&1; then
   (
     export SNO_REACH_ROOT="$WORK/reach" SNO_REACH_STATE_ROOT="$WORK/reach" PATH="$WORK/hostbin:$PATH"

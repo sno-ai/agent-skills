@@ -96,8 +96,9 @@ fi
 
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 
-# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
-host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
+# Without `host` in this Reach, or without Sno Station, `sno` prints help here, so only a host name counts.
+host="$(sno reach host 2>/dev/null)" || true
+[[ "$host" =~ ^[a-z0-9][a-z0-9.-]*$ ]] || host="$(hostname | tr '[:upper:]' '[:lower:]')"
 
 set +e
 python3 - "$REGISTRY" "$STATE_DIR" "$cos_id" "$show_all" "$as_json" "$(date +%s)" "${top:-$PWD}" "$host" <<'PY'

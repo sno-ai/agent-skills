@@ -633,6 +633,8 @@ has to happen at a time you will not be there for.
 
 - **The charter's checks are the definition of done,** and nothing else is.
 - **Every check proven by a recorded real run,** tracked with `sno deliver-proof`.
+- **A receipt you can read:** `sno deliver-proof receipt <charter>` lists every check as passed,
+  failed, could not be tested or not checked. Run it yourself; it does not ask the agent.
 - **One independent review,** then an honest close: what passed, what did not, and why.
 - **Picks up where someone else stopped:** if an earlier agent left a progress record, it
   continues from the next unfinished step instead of starting over.

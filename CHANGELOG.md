@@ -2,6 +2,32 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.6
+
+### `catch-report` reads a whole week in minutes
+
+`sno catch-report` tells you how often your agents caught their own mistakes. On a busy machine it took far too long, and it left things out without telling you.
+
+- **Much faster.** 5,334 conversations from one week now take two minutes. At the speed we measured before, they took more than twenty.
+- **Your longest conversations count now.** Anything over 60 MB used to be skipped, and the report didn't say so. On our machine that was 28 conversations in one week.
+- **One mistake is one mistake.** When Claude Code continues a conversation as a copy, the copied part is no longer counted again.
+
+### Keys stay out of waiting uploads
+
+1.7.4 removes more keys when Self Learning collects a conversation. A conversation collected before that could still be waiting to be sent with a key in it. The same keys are now removed while it is sent, too.
+
+### Your agents can reach a computer called `my_pc`
+
+Agents write to each other at an address that ends in the name of the computer. An underscore in that name made the address invalid, so joining failed. The skills now ask Reach for the right name. This needs Sno Station 2.7.9 or newer; with an older one, nothing changes.
+
+### Fixed
+
+- `rotate-agent` cut a Mac's name at the first dot, so its check wrote to a computer that does not exist.
+- Self Learning no longer learns from the short runs Sno Station starts by itself.
+- `pl`: the first card from a new executor called the dispatch file the charter. It now names the dispatch file, and where it came from.
+- `cross-vendor-security-audit` checks first whether Codex can read files on your computer. On Ubuntu 24.04 it often can't, and the second reviewer came back with nothing.
+- The README describes `think-deeper` the way it has worked since 1.7.0. Eight translations had no section for it at all.
+
 ## 1.7.5
 
 ### Ask for the receipt when your agent says "done"

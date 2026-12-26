@@ -277,7 +277,7 @@ cs_foreign="$(chain foreign '--foreground ' cat)"
 record "$cs_foreign" "$(tmux list-panes -t "$cs_foreign" -F '#{pane_id}' | head -1)" sleep "$root/f.jsonl" "$root/f.state"
 check 'CONTROL: a same-named process outside the pane tree is unreachable' pass \
     "$([[ "$(state_of "$cs_foreign")" != stopped ]] && echo pass || echo fail)" \
-    "a `sleep` is running outside the pane and the recorded runtime is `sleep`; state was $(state_of "$cs_foreign")"
+    "a 'sleep' is running outside the pane and the recorded runtime is 'sleep'; state was $(state_of "$cs_foreign")"
 kill "$foreign" 2>/dev/null || true
 
 # --- dead vs unknown: the distinction that keeps being lost ------------------------

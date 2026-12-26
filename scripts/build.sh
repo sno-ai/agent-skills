@@ -2,8 +2,9 @@
 # build.sh — generated files and the release archive of this repository.
 #
 #   scripts/build.sh --sync            rewrite the generated files in this checkout: the skill lists in
-#                                      .claude-plugin/marketplace.json and .codex-plugin/plugin.json, and the
-#                                      real copies under plugins/sno-agent-skills-standalone/
+#                                      .claude-plugin/marketplace.json and .codex-plugin/plugin.json, the
+#                                      real copies under plugins/sno-agent-skills-standalone/, and
+#                                      scripts/sno-tools.sh between the `sno-tools` marks of a skill's script
 #   scripts/build.sh --check           fail when --sync would change anything (the pull request check)
 #   scripts/build.sh --archive <dir>   check every unit and write <dir>/final-skills.tar.gz, the archive
 #                                      `sno setup` installs; needs a clean checkout, and takes committed files only
@@ -15,13 +16,32 @@ set -Eeuo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 log() { printf 'build: %s\n' "$*" >&2; }
 die() { log "$*"; exit 1; }
-usage() { sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 for program in git jq python3 tar; do command -v "$program" >/dev/null || die "$program is not installed"; done
+
+# sno_tools <tree> — write scripts/sno-tools.sh between the marks of every script that has them; print what changed.
+# npx installs the scripts straight from this repository, so the lines have to be in the committed files.
+sno_tools() {
+  python3 - "$1" <<'PY'
+import pathlib, re, sys
+tree = pathlib.Path(sys.argv[1])
+lines = (tree / "scripts/sno-tools.sh").read_text()
+marks = re.compile(r"^(# >>> sno-tools[^\n]*\n).*?^(# <<< sno-tools\n)", re.M | re.S)
+for path in sorted((tree / "skills").rglob("*")):
+    if path.is_symlink() or not path.is_file() or b"\n# >>> sno-tools" not in (data := path.read_bytes()):
+        continue
+    new = marks.sub(lambda m: m[1] + lines + m[2], data.decode())
+    if new != data.decode():
+        path.write_text(new)
+        print(path.relative_to(tree))
+PY
+}
 
 # sync <tree> — regenerate the generated files inside <tree> from the skills it holds.
 sync() {
   local tree="$1" marketplace skill_dirs claude_dirs codex_dirs codex_manifest standalone wanted dir name
+  sno_tools "$tree" >/dev/null
   marketplace="$tree/.claude-plugin/marketplace.json"
   [[ -f "$marketplace" ]] || die "$marketplace is missing"
   # The full plugin lists every skill folder, so a nested skill cannot go missing from it. A unit that ships one
@@ -67,6 +87,8 @@ case "${1:-}" in
     [[ $# -eq 1 ]] || usage
     work="$(mktemp -d)"; trap 'rm -rf -- "$work"' EXIT
     export_tree "$work"
+    stale="$(sno_tools "$work")"
+    [[ -z "$stale" ]] || die "scripts/sno-tools.sh changed but these do not have it yet; run scripts/build.sh --sync: $stale"
     sync "$work"
     if ! diff -r -q "$repo/.claude-plugin" "$work/.claude-plugin" >/dev/null ||
        ! diff -r -q "$repo/.codex-plugin" "$work/.codex-plugin" >/dev/null ||

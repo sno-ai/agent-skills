@@ -45,8 +45,10 @@ if [ ! -d "$REPO" ] || [ ! -f "$REGISTRY" ]; then
 	echo "cos-since: repo or registry is unavailable" >&2
 	exit 2
 fi
+# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
 case "$SEAT" in
-	pl.*@"$(hostname | tr '[:upper:]' '[:lower:]')") ;;
+	pl.*@"$host") ;;
 	*) echo "cos-since: registry has no strict PL address for $repo_base" >&2; exit 2 ;;
 esac
 

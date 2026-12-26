@@ -124,14 +124,16 @@ if (( verify_status > 1 )); then
   log_failure verify "$CHECKPOINT" "$verify_out" 'receiver will reconcile available files and task records'
 fi
 rebuild() {
-  local agent="$1" model="$2" provider="$3" cli kind seat spawned nonce ready release_status actual_provider
+  local agent="$1" model="$2" provider="$3" cli kind host seat spawned nonce ready release_status actual_provider
   cli="$agent"; kind="$agent"
   case "$agent" in claude-code) cli=claude; kind=claude ;; agy) kind=gemini ;; esac
   command -v "$cli" >/dev/null || { log_failure rebuild "$agent" 'CLI unavailable' 'brief retained'; return 1; }
   for tool in sno jq; do
     command -v "$tool" >/dev/null || { log_failure rebuild "$agent" "$tool unavailable" 'brief retained'; return 1; }
   done
-  seat="resume.$WORK-$agent@$(hostname | tr '[:upper:]' '[:lower:]')"
+  # An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+  host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
+  seat="resume.$WORK-$agent@$host"
   # Reach's existing seat/receipt records are the ownership record; there is no second once file.
   if [[ -e "$ROOT/$seat/reachable.json" ]]; then
     log_failure rebuild "$seat" 'receiver already exists' 'inspect it before any further transfer'

@@ -79,7 +79,9 @@ if [[ "$lane" != all ]]; then
   suffix+="-$lane"
   heartbeat+="-$lane"
 fi
-address="pl.$suffix@$(hostname | tr '[:upper:]' '[:lower:]')"
+# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
+address="pl.$suffix@$host"
 staging=''
 trap '[[ -z "$staging" ]] || rm -f -- "$staging"' EXIT
 staging="$(mktemp "${registry}.open.XXXXXXXXXX")"

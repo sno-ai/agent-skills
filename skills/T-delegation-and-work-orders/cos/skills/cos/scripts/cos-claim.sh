@@ -33,7 +33,8 @@ done
 
 readonly REGISTRY="${SNO_PL_REGISTRY:-$HOME/.local/state/pl-registry.tsv}"
 readonly REACH_ROOT="${SNO_REACH_ROOT:-$HOME/.local/state/sno-reach}"
-HOST="${COS_CLAIM_HOST:-$(hostname)}"
+# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+HOST="${COS_CLAIM_HOST:-$(sno reach host 2>/dev/null)}" || HOST="$(hostname)"
 readonly HOST="${HOST,,}"
 readonly PL_LEASE_SECONDS=86400
 

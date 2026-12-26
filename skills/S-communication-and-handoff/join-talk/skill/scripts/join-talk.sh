@@ -123,7 +123,8 @@ else
 fi
 [[ -z "$opencode_session" || -n "$codex_handle" ]] || identity="opencode:$opencode_session"
 
-host="$(hostname | tr '[:upper:]' '[:lower:]')"
+# An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
 [[ -n "$host" ]] || die 4 'hostname printed nothing'
 
 repo="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

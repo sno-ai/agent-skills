@@ -115,7 +115,10 @@ esac
 
 # An unclaimed lane is not an error — it means the owner supervises it until a COS claims it.
 case "$r_cos" in
-  cos/*) cos_addr="cos.$(seat_name "${r_cos#cos/}")@$(hostname | tr '[:upper:]' '[:lower:]')" ;;
+  cos/*)
+    # An older Reach has no `host` and prints its usage on stdout, so its output counts only when it succeeds.
+    host="$(sno reach host 2>/dev/null)" || host="$(hostname | tr '[:upper:]' '[:lower:]')"
+    cos_addr="cos.$(seat_name "${r_cos#cos/}")@$host" ;;
   *)
     # Only the fields that print the supervisor address need the owner's address.
     [[ "$field" != cos_addr && "$field" != all ]] || [[ -n "${SNO_OWNER_ADDR:-}" ]] || {

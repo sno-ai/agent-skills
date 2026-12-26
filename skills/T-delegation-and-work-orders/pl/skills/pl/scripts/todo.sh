@@ -76,9 +76,17 @@ repo="$PWD"
 args=()
 while (($# > 0)); do
     case "$1" in
-        -h | --help | help)
+        -h | --help)
             usage
             exit 0
+            ;;
+        help)
+            if [[ -z "$verb" ]]; then
+                usage
+                exit 0
+            fi
+            args+=("$1")
+            shift
             ;;
         --repo)
             (($# >= 2)) || die 64 '--repo needs a directory'

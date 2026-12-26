@@ -128,6 +128,19 @@ test('an already-harvested session with an unchanged mtime is not re-read on the
   } finally { chmodSync(p, 0o600); }
 });
 
+// Sno Station's own one-shot calls (a label, a review) start with this mark; they are not the user's work.
+test('a Station one-shot run of Claude or Codex is not stored', () => {
+  const config = fixtureConfig({ claude_root: tmp('c'), codex_root: tmp('x') });
+  const now = new Date('2026-09-02T00:00:00Z');
+  const said = '[sno-oneshot] Station one-shot run, not a user session.\n\nJudge this.';
+  writeClaudeSession(config.claude_root, 'proj', 'shot', [claudeUser('/n', 'shot', said)], now.getTime() - DAY);
+  writeClaudeSession(config.claude_root, 'proj', 'work', [claudeUser('/n', 'work', 'what does [sno-oneshot] mean?')], now.getTime() - DAY);
+  writeCodexSession(config.codex_root, 'x-shot', [codexMeta('x-shot', '/n'), codexUser('<environment_context>\n</environment_context>'), codexUser(said)], now.getTime() - DAY);
+  writeCodexSession(config.codex_root, 'x-work', [codexMeta('x-work', '/n'), codexUser('fix it')], now.getTime() - DAY);
+  const { traces } = harvest(tmp('store'), config, emptyState(), 'u', now);
+  assert.deepEqual(traces.map(trace => trace.session_id).sort(), ['work', 'x-work']);
+});
+
 // A crash or a full disk can leave an empty line in a session file; the lines after it are as good as those before it.
 test('an empty line in a session file is passed over and the lines after it are stored under their own numbers', () => {
   const config = fixtureConfig({ claude_root: tmp('c'), codex_root: tmp('x') });

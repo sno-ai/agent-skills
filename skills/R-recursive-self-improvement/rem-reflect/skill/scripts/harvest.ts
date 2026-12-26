@@ -412,6 +412,13 @@ export function harvest(store: string, config: Config, state: State, user: strin
     }
     if (!parsed.complete_lines) continue;
     if (harness === 'cursor' || harness === 'grok') parsed.lines = cursorLines(parsed.lines);
+    if (harness === 'claude-code' || harness === 'codex') {
+      // Codex puts its own user messages (project instructions, the environment) before the first real one.
+      const first = parsed.lines.map(line => line.record).filter(record => record.type === (harness === 'codex' ? 'response_item' : 'user'))
+        .map(record => payload(record, harness)).filter(item => item.role === 'user').map(item => contentText(item.content))
+        .find(text => harness !== 'codex' || !/^(?:<|# AGENTS\.md)/.test(text));
+      if (first?.startsWith('[sno-oneshot]')) continue;
+    }
     if (harness === 'grok') {
       const firstUser = parsed.lines.find(line => line.record.type === 'user');
       const raw = firstUser ? contentText(payload(firstUser.record, harness).content) : '';

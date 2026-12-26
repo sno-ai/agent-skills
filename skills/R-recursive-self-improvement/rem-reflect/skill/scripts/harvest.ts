@@ -50,6 +50,7 @@ export function parseSession(text: string): ParsedSession {
   const complete = last < 0 ? [] : text.slice(0, last).split('\n');
   const lines: ParsedLine[] = [];
   for (const [index, line] of complete.entries()) {
+    if (!line) continue;
     let record: unknown;
     try { record = JSON.parse(line); }
     catch { return { ok: false, invalid_line: index + 1, complete_lines: complete.length }; }

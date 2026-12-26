@@ -111,6 +111,18 @@ test('an already-harvested session with an unchanged mtime is not re-read on the
   } finally { chmodSync(p, 0o600); }
 });
 
+// A crash or a full disk can leave an empty line in a session file; the lines after it are as good as those before it.
+test('an empty line in a session file is passed over and the lines after it are stored under their own numbers', () => {
+  const config = fixtureConfig({ claude_root: tmp('c'), codex_root: tmp('x') });
+  const store = tmp('store');
+  const now = new Date('2026-09-02T00:00:00Z');
+  const p = writeClaudeSession(config.claude_root, 'proj', 'gap', [claudeUser('/n', 'gap', 'before'), claudeUser('/n', 'gap', 'after')], now.getTime() - DAY);
+  writeFileSync(p, readFileSync(p, 'utf8').replace('\n', '\n\n'));
+  utimesSync(p, (now.getTime() - DAY) / 1000, (now.getTime() - DAY) / 1000);
+  const { traces, log } = harvest(store, config, emptyState(), 'u', now);
+  assert.deepEqual(traces.map(trace => trace.records.map(item => item.source_line)), [[1, 3]], log.join('\n'));
+});
+
 // Verdict line is stored without an outcome or label file.
 // Claude Code continues a copy of an open conversation (a timed task, a fork): the copy's file starts with the
 // original's messages, each with its own uuid and time, under the copy's session id.

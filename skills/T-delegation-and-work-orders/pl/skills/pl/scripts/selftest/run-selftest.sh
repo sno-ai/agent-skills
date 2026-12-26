@@ -404,6 +404,23 @@ for flag in --spawn-id --term-after --kill-after --events; do
     fi
 done
 
+# Leading zeros are decimal: 010 is ten and 09 is nine, so this order is
+# refused with the plain message and no bash base error on stderr. The wall
+# checks Linux before the wall times and refuses with exit 69 elsewhere, so
+# this case only runs on Linux, as in executor-wall.t.
+if [[ "$(uname -s)" == Linux ]]; then
+    status=0
+    HOME="$test_dir/home" bash "$selftest_dir/../executor-wall.sh" --spawn-id decimal-check \
+        --term-after 010 --kill-after 09 --events "$test_dir/events.log" \
+        >"$test_dir/stdout" 2>"$test_dir/stderr" || status=$?
+    if [[ "$status" -ne 2 || -s "$test_dir/stdout" ]] ||
+        ! cmp -s - "$test_dir/stderr" <<< 'executor-wall: require 0 < --term-after < --kill-after'; then
+        printf 'executor-wall.sh decimal wall times: expected exit 2 and only the order error, got exit %s\n' "$status" >&2
+        cat -- "$test_dir/stderr" >&2
+        exit 1
+    fi
+fi
+
 for flag in --repo; do
     status=0
     HOME="$test_dir/home" bash "$selftest_dir/../roster.sh" "$flag" \

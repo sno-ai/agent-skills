@@ -29,7 +29,7 @@ Algunas skills necesitan programas de Sno Station para funcionar. Para instalarl
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Una IA de otro proveedor revisa tu cambio en una sesión nueva. Los revisores se turnan, y se elige más a menudo a quienes encuentran problemas que resultan reales. Funciona por sí sola; con Sno Station mira antes la cuota.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Conserva el código que resuelve el problema y elimina la complejidad innecesaria.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Otro agente recibe la tarea y el commit exacto antes de que se agote la cuota.
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — El agente comprueba los supuestos de tu petición y te propone una versión más precisa para que la apruebes.
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Para preguntas fuera de tu campo: el agente somete primero su propia respuesta a las preguntas de un experto y luego te propone una pregunta mejor para que la apruebes.
 
 ## Las skills
 
@@ -691,6 +691,18 @@ hacerse a una hora en la que no vas a estar.
   `cos-evolve` convierte los fallos de gestión que se repiten en reglas obligatorias.
 
 *Úsala cuando:* llevas varias líneas de trabajo y quieres un único interlocutor. Se arranca por su nombre.
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — la respuesta a la que llegarías si supieras qué preguntar
+
+- **Escribe la respuesta sencilla y luego la cuestiona.** ¿Para qué sirve? ¿Qué pasa al día siguiente?
+  ¿Quién tiene que aceptarlo? ¿Es siquiera necesario? Responde a cada pregunta con algo que ha abierto,
+  no de memoria.
+- **Otros leen el borrador.** El experto, quien decide y la otra parte lo leen cada uno desde cero, con
+  el modelo de otro proveedor si tienes alguno instalado.
+- **Muestra qué ha cambiado y una pregunta mejor, y espera.** Tachas líneas o la apruebas, y recibes la
+  respuesta que ha aguantado. Si no ha cambiado nada, responde sin más.
+
+*Úsala cuando:* preguntas por un campo que no conoces o quieres una respuesta más rigurosa. Di su nombre o pide una versión más profunda.
 
 ### R · Retrospectiva y mejora
 

@@ -29,7 +29,7 @@ Manche Skills brauchen Programme von Sno Station. Für alle Skills samt Programm
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Eine KI eines anderen Anbieters prüft deine Änderung in einer neuen Sitzung. Die Reviewer wechseln sich ab, und wessen Befunde sich bestätigen, der kommt öfter dran. Läuft auch allein; mit Sno Station wird zuerst das Kontingent geprüft.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Behalte den Code, der das Problem löst, und streiche unnötige Komplexität.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Ein anderer Agent übernimmt die Aufgabe am genauen Commit, bevor das Kontingent aufgebraucht ist.
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Der Agent prüft die Annahmen hinter deiner Anfrage und legt dir eine präzisere Fassung zur Freigabe vor.
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Für Fragen außerhalb deines Fachs: Der Agent stellt seiner eigenen Antwort zuerst die Nachfragen eines Profis und legt dir dann eine bessere Frage zur Freigabe vor.
 
 ## Die Skills
 
@@ -702,6 +702,18 @@ Agenten hin- und hertragen willst.
   zurückkommst, und `cos-evolve` macht aus Führungsfehlern, die sich wiederholen, verbindliche Regeln.
 
 *Nimm es, wenn:* du mehrere Arbeitsstränge hast und einen einzigen Ansprechpartner willst. Du startest es namentlich.
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — die Antwort, auf die du kämst, wenn du wüsstest, was du fragen musst
+
+- **Schreibt erst die einfache Antwort und nimmt sie dann auseinander.** Wozu das Ganze? Was passiert am
+  Tag danach? Wer muss es akzeptieren? Ist es überhaupt nötig? Jede Nachfrage beantwortet er aus
+  einer Quelle, die er geöffnet hat, nicht aus dem Gedächtnis.
+- **Andere lesen den Entwurf.** Der Profi, die Person, die entscheidet, und die Gegenseite lesen ihn
+  jeweils unvoreingenommen, auf dem Modell eines anderen Anbieters, wenn du eins installiert hast.
+- **Zeigt, was sich geändert hat, und eine bessere Frage, und wartet.** Du streichst Zeilen oder gibst
+  frei und bekommst die Antwort, die standgehalten hat. Hat sich nichts geändert, antwortet er direkt.
+
+*Nimm es, wenn:* du nach einem Gebiet fragst, das du nicht kennst, oder eine gründlichere Antwort willst. Nenn den Namen oder bitte um eine tiefere Fassung.
 
 ### R · Rückblick & Verbesserung
 

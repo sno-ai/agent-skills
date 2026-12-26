@@ -29,7 +29,7 @@ npx skills add sno-ai/agent-skills
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 別のベンダーの AI が新しいセッションで変更をレビューします。レビュアーは交代制で、指摘が本物だったレビュアーほど多く選ばれます。単体で動きます。Sno Station があれば、先に利用枠を確認します。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 問題の解決に必要なコードを残し、余計な複雑さを取り除きます。
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 利用上限に達する前に、作業内容と再開するコミットを別のエージェントに引き継ぎます。
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 依頼の前提を確かめ、より具体的な依頼文を提案して、あなたの承認を待ちます。
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — よく知らない分野の質問に。専門家ならするはずの追加質問をまず自分の答えにぶつけ、より良い質問を示して、あなたの承認を待ちます。
 
 ## スキル一覧
 
@@ -649,6 +649,17 @@ Sno Station は不要です。タスクごとに適切なものは `codex-coder`
   マネジメントの失敗を強制力のあるルールに変えます。
 
 *こんなときに：* 複数の業務ラインを回していて、窓口をひとつにしたいとき。名前を指定して起動します。
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — 何を聞けばいいか分かっていたら、たどり着けた答え
+
+- **まず素直な答えを書き、それを問いただします。** 何のためか。翌日どうなるか。誰が認める必要があるか。
+  そもそも必要か。どの問いにも、記憶ではなく、実際に開いた資料で答えます。
+- **ほかの読み手が下書きを読みます。** 専門家、決める人、反対の立場の人が、それぞれ先入観なしで読みます。
+  別のベンダーのエージェントが入っていれば、そのモデルに読ませます。
+- **何が変わったかと、より良い質問を示して待ちます。** 行を消すか承認すれば、問いに耐えた答えが届きます。
+  何も変わらなければ、そのまま答えます。
+
+*こんなときに：* 知らない分野について聞くとき、もっと厳密な答えがほしいとき。名前を呼ぶか、もっと深くと頼んでください。
 
 ### R · ふりかえりと改善
 

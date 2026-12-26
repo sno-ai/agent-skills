@@ -29,7 +29,7 @@ npx skills add sno-ai/agent-skills
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 다른 회사의 AI가 새 세션에서 변경 사항을 검토합니다. 리뷰어는 돌아가며 맡고, 지적이 실제 문제로 확인된 리뷰어가 더 자주 뽑힙니다. 단독으로도 돌아가고, Sno Station이 있으면 할당량부터 확인합니다.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 문제를 푸는 데 필요한 코드만 남기고 불필요한 복잡성을 걷어 냅니다.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 사용 한도에 도달하기 전에 다른 에이전트에게 작업과 이어서 진행할 커밋을 넘깁니다.
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 요청의 전제를 확인하고 더 구체적인 요청문을 제안한 뒤 승인을 기다립니다.
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 잘 모르는 분야를 물을 때 쓰세요. 전문가가 할 만한 후속 질문을 자기 답에 먼저 던지고, 더 나은 질문을 보여 준 뒤 승인을 기다립니다.
 
 ## 스킬 목록
 
@@ -644,6 +644,17 @@ tmux가 필요합니다.
   관리 실패를 강제되는 규칙으로 바꿉니다.
 
 *이럴 때:* 여러 갈래의 일을 돌리면서 창구는 하나로 두고 싶을 때. 이름을 불러서 시작합니다.
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — 무엇을 물어야 할지 알았다면 얻었을 답
+
+- **먼저 곧바로 답을 쓰고, 그 답을 캐묻습니다.** 무엇을 위한 일인가? 다음 날 무슨 일이 생기나? 누가 받아들여야
+  하나? 꼭 해야 하는 일인가? 모든 질문에 기억이 아니라 직접 열어 본 자료로 답합니다.
+- **다른 독자가 초안을 읽습니다.** 전문가, 결정하는 사람, 반대편이 각자 처음부터 읽습니다. 다른 회사의
+  에이전트가 설치되어 있으면 그 모델이 읽습니다.
+- **무엇이 달라졌는지와 더 나은 질문을 보여 주고 기다립니다.** 줄을 지우거나 승인하면, 질문을 견뎌 낸 답을
+  받습니다. 달라진 것이 없으면 그대로 답합니다.
+
+*이럴 때:* 잘 모르는 분야를 묻거나 더 엄밀한 답이 필요할 때. 이름을 부르거나 더 깊이 봐 달라고 하세요.
 
 ### R · 회고와 개선
 

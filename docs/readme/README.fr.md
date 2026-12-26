@@ -29,7 +29,7 @@ Certains skills ont besoin des programmes de Sno Station pour fonctionner. Pour 
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — Une IA d’un autre fournisseur relit votre modification dans une nouvelle session. Les relecteurs se relaient, et ceux dont les constats se confirment sont choisis plus souvent. Fonctionne seul ; avec Sno Station, le quota est vérifié d’abord.
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — Gardez le code qui résout le problème et éliminez la complexité inutile.
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — Un autre agent récupère la tâche et le commit exact avant que le quota ne soit épuisé.
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — L’agent vérifie les hypothèses de votre demande et vous soumet une version plus précise pour approbation.
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — Pour les questions hors de votre domaine : l’agent soumet d’abord sa propre réponse aux questions d’un spécialiste, puis vous propose une meilleure question à approuver.
 
 ## Les skills
 
@@ -701,6 +701,18 @@ entre les agents.
   retour, et `cos-evolve` transforme les ratés de management qui se répètent en règles appliquées.
 
 *À utiliser quand :* vous menez plusieurs chantiers et voulez un interlocuteur unique. On le lance par son nom.
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — la réponse que vous auriez obtenue en sachant quoi demander
+
+- **Il rédige la réponse simple, puis la met à l'épreuve.** À quoi ça sert ? Que se passe-t-il le lendemain ?
+  Qui doit l'accepter ? Est-ce même nécessaire ? Il répond à chaque question à partir d'une source
+  qu'il a ouverte, jamais de mémoire.
+- **D'autres relisent le brouillon.** Le spécialiste, la personne qui décide, la partie adverse : chacun le
+  lit d'un œil neuf, sur le modèle d'un autre fournisseur si vous en avez un d'installé.
+- **Il montre ce qui a changé et une meilleure question, puis attend.** Vous barrez des lignes ou vous
+  approuvez, et vous recevez la réponse qui a tenu. Si rien n'a changé, il répond, tout simplement.
+
+*À utiliser quand :* vous posez une question sur un domaine que vous ne connaissez pas, ou voulez une réponse plus rigoureuse. Donnez son nom, ou demandez une version plus poussée.
 
 ### R · Rétrospective et amélioration
 

@@ -29,7 +29,7 @@ Some skills need Sno Station programs to run. For all skills and their programs,
 - [`peer-review`](skills/J-peer-review-and-audit/peer-review/) — An AI from another vendor reviews your change in a fresh session. Reviewers take turns, and the ones whose findings turn out real get picked more often. Works on its own; with Sno Station it checks quota first.
 - [`less-is-more`](skills/J-peer-review-and-audit/less-is-more/) — Keep the code that solves the problem and cut unnecessary complexity.
 - [`rotate-agent`](skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](skills/S-communication-and-handoff/handoff/) — Pass the task and the exact commit to another agent before a usage limit stops the work.
-- [`think-deeper`](skills/T-delegation-and-work-orders/think-deeper/) — Check the assumptions behind your request and propose a more precise version for your approval.
+- [`think-deeper`](skills/T-delegation-and-work-orders/think-deeper/) — For questions outside your own field: it puts an expert's follow-up questions to its own answer first, then shows you a better question to approve.
 
 ## The skills
 
@@ -661,19 +661,17 @@ has to happen at a time you will not be there for.
 
 *Use it when:* you run several workstreams and want one point of contact. You start it by name.
 
-#### [think-deeper](skills/T-delegation-and-work-orders/think-deeper/) — raise the standard of a request before work starts
+#### [think-deeper](skills/T-delegation-and-work-orders/think-deeper/) — get the answer you would reach if you knew what to ask
 
-- **Deeper, not bigger:** the goal and the deliverable stay as asked. Anything that would add one
-  goes on a `Left out` list and is not done.
-- **Fills five gaps the way leading practitioners would:** the purpose, the work they would do
-  unasked, the rawest material, the methods and tools, and an outside check that can come out
-  either way. Each line points to something it opened or ran; nothing comes from memory.
-- **Names what the request takes for granted** and puts the check for it first.
-- **Shows the rewritten request and waits.** You strike lines or approve; nothing starts before
-  that. A request that already asks for the right thing is simply done as asked.
+- **Drafts the plain answer, then questions it.** What is this for, what happens the day after, who
+  has to accept it, is it even required? It answers each one from something it opened, not from memory.
+- **Others read the draft.** The expert, the person who decides, the other side: each reads it fresh,
+  on another vendor's model when you have one installed.
+- **Shows what changed and a better question, then waits.** Strike lines or approve, and you get the
+  answer that survived. If nothing changed, it just answers.
 
-*Use it when:* you want a more rigorous, expert-level version of a task or question before anyone
-works on it. Name it, or ask for a deeper version of the task.
+*Use it when:* you ask about a field you don't know, or want a more rigorous answer. Name it, or ask
+for a deeper version.
 
 ### R · Retrospective & Improvement
 

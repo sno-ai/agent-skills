@@ -29,7 +29,7 @@ npx skills add sno-ai/agent-skills
 - [`peer-review`](../../skills/J-peer-review-and-audit/peer-review/) — 請另一家廠商的 AI 在新對話裡審查你的修改。審查者輪流上場，誰找出的問題屬實，誰就更常被選中。單獨裝就能用；搭配 Sno Station，會先看額度再派工。
 - [`less-is-more`](../../skills/J-peer-review-and-audit/less-is-more/) — 留下能解決問題的程式碼，刪掉多餘的部分。
 - [`rotate-agent`](../../skills/S-communication-and-handoff/rotate-agent/) / [`handoff`](../../skills/S-communication-and-handoff/handoff/) — 在額度用完前把任務交給另一個 agent，告訴它從哪個 commit 接手。
-- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 先確認你提出需求時的假設，再把需求改寫得更具體，等你確認。
+- [`think-deeper`](../../skills/T-delegation-and-work-orders/think-deeper/) — 問的不是你熟悉的領域時用：它先拿內行人會追問的問題考自己的答案，再給你一個更好的問題，等你確認。
 
 ## 技能總覽
 
@@ -575,6 +575,17 @@ Sno Station，`codex-coder` 也會替每個任務挑對的那一個。
   時一次審完當晚的所有決定，`cos-evolve` 把一再發生的管理失誤變成強制執行的規則。
 
 *適用時機：* 你同時跑好幾條工作線，想要單一窗口。需要你指名啟動。
+
+#### [think-deeper](../../skills/T-delegation-and-work-orders/think-deeper/) — 拿到內行人追問到底之後的答案
+
+- **先寫一份直接的答案，再拿它開刀。** 這是為了什麼？做完隔天會怎樣？誰得點頭？真的非做不可嗎？
+  每個追問都要打開資料來回答，不憑記憶。
+- **再找別人來讀草稿。** 內行人、拍板的人、站在對面的人，各自從頭讀一遍；你裝了別家的 agent，
+  就讓別家的模型來讀。
+- **告訴你哪裡變了，給出更好的問題，然後等你。** 你可以劃掉幾行，也可以直接核准，之後拿到的是
+  經得起追問的答案。如果什麼都沒變，它就直接回答。
+
+*適用時機：* 你在問一個自己不懂的領域，或想要更嚴謹的答案。點它的名字，或說「想深一點」。
 
 ### R · 回顧與改進
 

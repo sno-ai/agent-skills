@@ -2,6 +2,16 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.4
+
+### Self Learning removes more keys before it stores a conversation
+
+Self Learning takes keys out of a conversation before it stores it or sends anything. Two kinds got through. Please update if you use Self Learning.
+
+- **Keys with a name in front.** `API_KEY=...` was removed, but `STRIPE_API_KEY=...` was not. The same went for access tokens and secret keys. All of them are removed now.
+- **The secret your machine signs in to Sno with.** It is removed now, too.
+- **What is already collected stays as it is.** If a key showed up in an earlier conversation with your agent, it may be in `~/.sno/experience`, and it may have been sent if you share conversations with us. Replace that key if you are not sure.
+
 ## 1.7.3
 
 ### Self Learning no longer reads the same conversation twice

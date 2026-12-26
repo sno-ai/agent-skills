@@ -2,6 +2,16 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.5
+
+### Ask for the receipt when your agent says "done"
+
+`sno deliver-proof receipt <charter>` prints one page you can read or screenshot. It lists every check your work order asked for, what was run for it and when.
+
+- **Four answers, not one.** A check passed, failed, could not be tested, or was never checked. Only a full set of passes says DONE.
+- **"Could not test" has its own place now.** No Mac here, no access to the mail server: your agent records the reason, and it does not count as a pass.
+- **You can run it yourself.** It prints the results recorded when each check ran, not your agent's summary of them.
+
 ## 1.7.4
 
 ### Self Learning removes more keys before it stores a conversation

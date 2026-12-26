@@ -2,6 +2,25 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.3
+
+### Self Learning no longer reads the same conversation twice
+
+When a scheduled task or a fork continues a Claude Code conversation, Claude Code starts a new file with a copy of everything said so far. Self Learning took each copy for a new conversation. On one of our machines, 82% of eight days of Claude messages were copies, most of them from two days when a scheduled task kept restarting.
+
+- **Now only the new part counts.** Messages another conversation already brought in are left out, and a copy with nothing new is skipped. The first night on that machine left out 8,344 messages.
+- **What is already collected stays as it is.** This changes the conversations collected from now on.
+
+### Fixed
+
+- One empty line in a session file, as a crash can leave, made Self Learning give up on the whole file. It now goes on to the lines after it.
+- `medic` and `pl` read a number with a zero in front, such as `0100`, as 100. They took it for an octal number before.
+- `first-principles-review` names what is wrong with a report it can't read, instead of ending in a Python error.
+
+### Thank you
+
+[r1shabhsharma05](https://github.com/r1shabhsharma05) fixed the numbers in `medic` and `pl`. [jeeth-kataria](https://github.com/jeeth-kataria) and [shahlal07](https://github.com/shahlal07) fixed the two errors in `first-principles-review`.
+
 ## 1.7.1
 
 ### Self Learning learns from your Grok sessions again

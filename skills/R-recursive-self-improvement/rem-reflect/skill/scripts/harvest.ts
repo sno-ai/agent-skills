@@ -68,7 +68,7 @@ export function redact(text: string): { text: string; count: number } {
     /\bsk-[A-Za-z0-9_-]+/g,
     /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g,
     /\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AIza[A-Za-z0-9_-]{20,})\b/g,
-    /\b(?:api[_-]?key|access[_-]?token|secret[_-]?key)["']?\s*[:=]\s*["']?([A-Za-z0-9_./+\-=]{8,})["']?/gi,
+    /(?:api[_-]?key|access[_-]?token|secret[_-]?key|machine[_-]?secret)["']?\s*[:=]\s*["']?([A-Za-z0-9_./+\-=]{8,})["']?/gi,
   ];
   for (const pattern of patterns) text = text.replace(pattern, () => { count++; return messages.redacted; });
   return { text, count };
@@ -87,7 +87,7 @@ export function redactValue(value: unknown): { value: unknown; count: number } {
   const output: Record<string, unknown> = {};
   let count = 0;
   for (const [key, item] of Object.entries(value)) {
-    if (/^(?:api[_-]?key|access[_-]?token|secret[_-]?key|authorization)$/i.test(key) && typeof item === 'string' && item) {
+    if (/(?:api[_-]?key|access[_-]?token|secret[_-]?key|machine[_-]?secret|authorization)$/i.test(key) && typeof item === 'string' && item) {
       output[key] = messages.redacted; count++;
     } else {
       const result = redactValue(item);

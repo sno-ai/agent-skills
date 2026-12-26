@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, closeSync, existsSync, ftruncateSync, mkdirSync, openSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { redact, verdictLine, isTrivial, skillsLoaded, harvest } from './harvest.ts';
+import { redact, redactValue, verdictLine, isTrivial, skillsLoaded, harvest } from './harvest.ts';
 import type { StoredRecord } from './harvest.ts';
 import { readCatalogue } from './catalogue.ts';
 import { loadRenderBudgets, renderTrace } from './render.ts';
@@ -59,6 +59,23 @@ test('a harvested trace carries redactions:3 and the written file holds none of 
   assert.doesNotMatch(raw, /sk-ABCDEF/);
   assert.doesNotMatch(raw, /Bearer zzz/);
   assert.doesNotMatch(raw, /MIIEvQIBADAN/);
+});
+
+// Keys as a command prints them: the secret this machine signs in to our service with, and a supplier's key under its
+// usual name, which has the supplier in front.
+const FAKE_SECRET = 'ab12'.repeat(16);
+test('a machine secret and a key with a name in front are removed from text', () => {
+  const { text, count } = redact([`{"machine_secret": "${FAKE_SECRET}"}`, `{'machine_secret': '${FAKE_SECRET}'}`,
+    `SNO_MACHINE_SECRET=${FAKE_SECRET}`, `export VENDOR_API_KEY="${FAKE_SECRET}"`].join('\n'));
+  assert.equal(count, 4);
+  assert.ok(!text.includes(FAKE_SECRET));
+});
+
+test('a machine secret and a key with a name in front are removed from a field', () => {
+  const { value, count } = redactValue({ machine_secret: FAKE_SECRET, env: { VENDOR_API_KEY: FAKE_SECRET }, apiKeySource: 'none' });
+  assert.equal(count, 2);
+  assert.ok(!JSON.stringify(value).includes(FAKE_SECRET));
+  assert.equal((value as Record<string, unknown>).apiKeySource, 'none');
 });
 
 // A session file beyond Node's maximum string length must be skipped and named so harvest continues.

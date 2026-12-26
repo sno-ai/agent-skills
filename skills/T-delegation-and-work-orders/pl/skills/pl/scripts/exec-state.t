@@ -263,7 +263,7 @@ check 'two candidates with the recorded name is ambiguous-runtime, never a guess
 
 # One runtime that starts a helper under its own name (Codex does) is still one candidate.
 cs_helper="walk-state-helper-$$"; sessions+=("$cs_helper")
-cp -- "$(command -v bash)" "$root/nested-rt"
+ln -s -- "$(command -v bash)" "$root/nested-rt"  # a copy of the Bash that Sno brings to a Mac cannot find its libraries
 printf '%s -c "%s -c \\"sleep 300; :\\" & sleep 300; :"; :\n' "$root/nested-rt" "$root/nested-rt" > "$root/helper.sh"
 tmux new-session -d -s "$cs_helper" -x 100 -y 30 "bash $root/helper.sh"; sleep 2
 record "$cs_helper" "$(tmux list-panes -t "$cs_helper" -F '#{pane_id}' | head -1)" nested-rt "$root/h.jsonl" "$root/h.state"

@@ -44,6 +44,11 @@ case "$since" in
             echo "review-receipt: --since needs YYYY-MM-DD, today or all" >&2
             exit 2
         fi
+        today_date="$(date +%F)"
+        if [[ "$since" > "$today_date" ]]; then
+            echo "review-receipt: --since $since is in the future; today is $today_date" >&2
+            exit 2
+        fi
         since_date="$since" ;;
 esac
 

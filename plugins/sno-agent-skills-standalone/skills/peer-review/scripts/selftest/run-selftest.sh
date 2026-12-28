@@ -863,6 +863,22 @@ case_receipt_bad_since() {
 }
 check "receipt rejects invalid --since values even without a ledger" case_receipt_bad_since
 
+# A future date would leave an empty window, so --check would pass without looking at any review.
+case_receipt_future_since() {
+    local since rc today tomorrow out="$ROOT/receipt.out" err="$ROOT/receipt.err"
+    local ledger="$ROOT/ledger-receipt-future.jsonl"
+    printf '{"event":"start","run":"a","ts":"2026-12-01T01:00:00"}\n' > "$ledger"
+    read -r today tomorrow < <(python3 -c 'from datetime import date, timedelta; t = date.today(); print(t, t + timedelta(days=1))')
+    for since in "$tomorrow" 9999-12-31; do
+        rc=0
+        STATS_FILE="$ledger" bash "$RECEIPT" --since "$since" --check >"$out" 2>"$err" || rc=$?
+        [[ "$rc" -eq 2 && ! -s "$out" ]] || return 1
+        cmp -s "$err" - <<<"review-receipt: --since $since is in the future; today is $today" || return 1
+    done
+    STATS_FILE="$ledger" bash "$RECEIPT" --since "$today" --check >/dev/null
+}
+check "receipt refuses a --since after today and accepts today" case_receipt_future_since
+
 case_backfill_bad_since() {
     local since rc out="$ROOT/backfill.out" err="$ROOT/backfill.err"
     local expected="review-backfill: --since needs YYYY-MM-DD"

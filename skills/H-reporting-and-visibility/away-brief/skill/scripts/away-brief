@@ -64,7 +64,12 @@ epoch_of() { # <date text> -> epoch seconds
 }
 if [[ "$SINCE" =~ ^([0-9]+)([mhd])$ ]]; then
   case "${BASH_REMATCH[2]}" in m) unit=60 ;; h) unit=3600 ;; d) unit=86400 ;; esac
-  cutoff_epoch=$(( $(date -u +%s) - 10#${BASH_REMATCH[1]} * unit ))
+  count="${BASH_REMATCH[1]}"
+  if (( ${#count} > 9 )); then
+    printf 'away-brief: cannot read --since %s (use 12h, 2d, 30m or a date)\n' "$SINCE" >&2; exit 2
+  fi
+  cutoff_epoch=$(( $(date -u +%s) - 10#$count * unit ))
+  (( cutoff_epoch >= 0 )) || { printf 'away-brief: cannot read --since %s (use 12h, 2d, 30m or a date)\n' "$SINCE" >&2; exit 2; }
 else
   [[ "$SINCE" == *[!$' \t']* ]] && cutoff_epoch="$(epoch_of "$SINCE")" || { printf 'away-brief: cannot read --since %s (use 12h, 2d, 30m or a date)\n' "$SINCE" >&2; exit 2; }
   (( cutoff_epoch <= $(date -u +%s) )) || { printf 'away-brief: cannot read --since %s (date is in the future)\n' "$SINCE" >&2; exit 2; }

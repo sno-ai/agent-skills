@@ -121,6 +121,12 @@ status="$(run run --since ' ' --repo "$repo")"
 status="$(run run --since $'\t' --repo "$repo")"
 [[ "$status" == 2 && ! -s "$root/out" ]] && grep -Fxq $'away-brief: cannot read --since \t (use 12h, 2d, 30m or a date)' "$root/err" ||
     fail "a tab-only --since prints only the error on stderr and exits 2 (got $status)"
+status="$(run run --since 99999999999d --repo "$repo")"
+[[ "$status" == 2 && ! -s "$root/out" ]] && grep -Fxq 'away-brief: cannot read --since 99999999999d (use 12h, 2d, 30m or a date)' "$root/err" ||
+    fail "a --since with too many digits prints only the error on stderr and exits 2 (got $status)"
+status="$(run run --since 999999999d --repo "$repo")"
+[[ "$status" == 2 && ! -s "$root/out" ]] && grep -Fxq 'away-brief: cannot read --since 999999999d (use 12h, 2d, 30m or a date)' "$root/err" ||
+    fail "a --since that reaches before the epoch prints only the error on stderr and exits 2 (got $status)"
 status="$(run run --since 2099-01-01 --repo "$repo")"
 [[ "$status" == 2 && ! -s "$root/out" ]] && grep -Fxq 'away-brief: cannot read --since 2099-01-01 (date is in the future)' "$root/err" ||
     fail "a future --since prints only the error on stderr and exits 2 (got $status)"

@@ -138,7 +138,7 @@ REVIEWED='def reviewed: (.event == "end" and (.outcome // "success") == "success
 
 # ---- mutual review: totals over every review that ended since the cutoff, "reviews fix_now high medium"
 mutual_totals() {
-  [[ -r "$STATS" ]] || return 1
+  [[ ! -d "$STATS" && -r "$STATS" ]] || return 1
   review_records | jq -s -r --arg s "$cutoff" "$REVIEWED"'
     def n: . // 0;
     map(select(.utc >= $s and reviewed))
@@ -152,7 +152,7 @@ if [[ "$mode" == run ]]; then
     read -r reviews fixnow high medium <<<"$totals"
     printf 'Mutual review found %s problems that had to be fixed now and %s high-severity findings.\n' "$fixnow" "$high"
   fi
-  if [[ -r "$STATS" ]]; then
+  if [[ ! -d "$STATS" && -r "$STATS" ]]; then
     readable=1
     review_records | jq -s -r --arg s "$cutoff" "$REVIEWED"'
       def n: . // 0;
@@ -177,7 +177,7 @@ if [[ "$mode" == run ]]; then
   else
     printf 'not read: %s -> run a review with the peer-review skill first, or pass --stats FILE\n' "$STATS"
   fi
-  if [[ -r "$FINDINGS" ]]; then
+  if [[ ! -d "$FINDINGS" && -r "$FINDINGS" ]]; then
     readable=1
     jq -cR 'fromjson? // empty' -- "$FINDINGS" | jq -s -r --arg d "$cutoff_day" '
       map(select(.first_seen >= $d)) as $f
@@ -577,7 +577,7 @@ elif [[ "$SINCE" =~ ^([0-9]+)m$ ]]; then period="last ${BASH_REMATCH[1]} minutes
 else period="since $cutoff_day"; before="the period of the same length before"; fi
 
 MF=""
-if [[ -r "$STATS" ]]; then
+if [[ ! -d "$STATS" && -r "$STATS" ]]; then
   MF="$(review_records | jq -s -c --arg s "$cutoff" --arg p "$prev_cutoff" "$REVIEWED"'
     def n: . // 0;
     def ends($a; $b): map(select(.utc >= $a and .utc < $b and reviewed));
@@ -623,7 +623,7 @@ if [[ -n "$MF" ]]; then
       extra=""; (( more <= 0 )) || extra=" (and $more more file$([[ $more == 1 ]] || printf s))"
       printf '  %s. %s, %s%s: %s must-fix\n' "$((k + 1))" "$day" "$first" "$extra" "$cnt"
       titles=""
-      if [[ -n "$rpt" && -r "$FINDINGS" ]]; then
+      if [[ -n "$rpt" && ! -d "$FINDINGS" && -r "$FINDINGS" ]]; then
         titles="$(jq -cR 'fromjson? // empty' -- "$FINDINGS" | jq -s -r --arg r "$rpt" '[.[] | select(.report == $r and (.severity == "critical" or .severity == "high"))] | sort_by(if .severity == "critical" then 0 else 1 end) | .[:2][] | "     - \"\(.title)\""')"
       fi
       # No ledger rows for this review: read the headings of its report ("#### [C1] Title").
@@ -651,7 +651,7 @@ else
   fi
 fi
 unrul=0 fnew=0
-if [[ -r "$FINDINGS" ]]; then
+if [[ ! -d "$FINDINGS" && -r "$FINDINGS" ]]; then
   read -r fnew unrul < <(jq -cR 'fromjson? // empty' -- "$FINDINGS" | jq -s -r --arg d "$cutoff_day" 'map(select(.first_seen >= $d)) | "\(length) \(map(select(.status == "undecided" or .status == null)) | length)"')
 fi
 printf '\n## How to read this\n'

@@ -2,6 +2,31 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.10
+
+### An agent that is cut off leaves a record another agent can finish from
+
+An agent that was killed, ran out of quota or sat in a closed laptop used to leave an empty progress record, because every line in it depended on the agent remembering to write it.
+
+- **The record is filled from the conversation.** It holds your order, what the agent did, the files it changed and its last step. Hand it to another agent and say: finish this.
+- **It works for seven agents.** Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Grok Build and OpenCode.
+- **It needs the next Sno Station release, 2.7.17.** That release updates the records once a minute. Until you have it, records are written as before. A computer without user services, such as a container, does not run that update.
+- **It stays on your computer.** The records are files under `~/.sno/station/handoff`. Passwords, keys and tokens that it recognises are taken out before anything is written, and what you or the agent wrote in a record stays as it is.
+
+### Fixed
+
+- `handoff`: a progress record is quick and short in a project with thousands of new files. One with 11,000 of them took 28 seconds; the record now lists the 200 files that matter most and says how many it leaves out.
+- `handoff`: a progress record no longer loses text when one of its marks is deleted.
+- `cos`, `peer-review`, `away-brief` and `catch-report`: a start date in the future, or one that cannot exist, was answered with "nothing happened". It is refused now. Fixed by [@AtiaAbk](https://github.com/AtiaAbk), [@tj10987](https://github.com/tj10987), [@shazamcodes64](https://github.com/shazamcodes64), [@belsopky](https://github.com/belsopky) and [@hdphuc201](https://github.com/hdphuc201).
+- `peer-review`: a review that failed inside the time window was missed when it had started before the window. Fixed by [@r1shabhsharma05](https://github.com/r1shabhsharma05).
+- `deliver`: a check whose file name holds a `|` lost its proof. Fixed by [@r1shabhsharma05](https://github.com/r1shabhsharma05).
+- `pl`: five checks gave a wrong answer or an unclear error for linked folders, damaged text, very large numbers, an unusable events file or an empty option. Fixed by [@r1shabhsharma05](https://github.com/r1shabhsharma05) and [@AyushX1602](https://github.com/AyushX1602).
+- `pl`: a file name with a double quote counted as outside the folder an agent may change. Fixed by [@AyushX1602](https://github.com/AyushX1602).
+- `pl`: the task list stopped with a Python error on a damaged line or an impossible number of days. Fixed by [@AtiaAbk](https://github.com/AtiaAbk) and [@AyushX1602](https://github.com/AyushX1602).
+- `cos`: a search for running programs with a blank text answered for unrelated programs. Fixed by [@AyushX1602](https://github.com/AyushX1602).
+- Release checks: private names inside binary files are found, and a skill with a quoted name is no longer left out of a build. Fixed by [@r1shabhsharma05](https://github.com/r1shabhsharma05).
+- README: it says which 13 skills work without Sno Station, and the `test-writer` lab explains what to do behind a proxy. By [@gustavolima007](https://github.com/gustavolima007) and [@tj10987](https://github.com/tj10987).
+
 ## 1.7.9
 
 ### Self Learning starts with your newest night

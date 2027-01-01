@@ -41,7 +41,7 @@ print_help() {
 case "${1:-}" in
   claim|release|transfer|list|title|banner) ;;
   -h|--help) print_help; exit 0 ;;
-  *) print_help; exit 2 ;;
+  *) print_help >&2; exit 2 ;;
 esac
 
 STATE_DIR="$HOME/.local/state"

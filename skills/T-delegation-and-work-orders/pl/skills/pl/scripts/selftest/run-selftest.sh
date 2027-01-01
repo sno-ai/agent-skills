@@ -57,13 +57,26 @@ for flag in -h --help; do
     fi
 done
 
+check_usage_stderr() {
+    local home="$1" expected_status="$2" status=0
+    shift 2
+    HOME="$home" bash "$callsign" "$@" >"$test_dir/stdout" 2>"$test_dir/stderr" || status=$?
+    if [[ "$status" -ne "$expected_status" || -s "$test_dir/stdout" ]]; then
+        printf 'callsign.sh %s: expected exit %s and empty stdout, got exit %s\n' "$*" "$expected_status" "$status" >&2
+        cat -- "$test_dir/stdout" >&2
+        exit 1
+    fi
+}
+
 cp -- "$test_dir/stdout" "$test_dir/help"
 check_usage "$test_dir/blocked-home" 0 --help
 cmp "$test_dir/help" "$test_dir/stdout"
-check_usage "$test_dir/home" 2
-cmp "$test_dir/help" "$test_dir/stdout"
-check_usage "$test_dir/home" 2 unknown-command
-cmp "$test_dir/help" "$test_dir/stdout"
+check_usage_stderr "$test_dir/home" 2
+cmp "$test_dir/help" "$test_dir/stderr"
+check_usage_stderr "$test_dir/home" 2 unknown-command
+cmp "$test_dir/help" "$test_dir/stderr"
+check_usage_stderr "$test_dir/home" 2 clam
+cmp "$test_dir/help" "$test_dir/stderr"
 
 attempt_gate="$selftest_dir/../attempt-gate.sh"
 for flag in -h --help; do

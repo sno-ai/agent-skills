@@ -278,6 +278,23 @@ test('the record is written even when the git part cannot be', () => {
   } finally { w.done(); }
 });
 
+test('a copy of an excluded conversation under another id gets no record either', () => {
+  const w = world();
+  try {
+    const original = '11111111-54ce-4d51-a169-7cd2cd9e6fda';
+    const rows = [claudeUser(w, 'PRIVATE DIARY', 0, { uuid: 'aaaaaaaa-0000-4000-8000-000000000001' }), claudeSays(w, [{ type: 'text', text: 'PRIVATE ANSWER' }], 1)];
+    const source = w.write(`.claude/projects/-work/${original}.jsonl`, rows);
+    w.write(`store/raw/user/project/claude-code/${original}.v1.json`, [{ session_id: original, agent_id: 'claude-code', version: 1, source_path: source, excluded: true, records: [] }]);
+    w.write(claudePath, [{ type: 'queue-operation', timestamp: at(0) }, ...rows, claudeUser(w, 'Timed task: PRIVATE CHECK', 5, { uuid: 'bbbbbbbb-0000-4000-8000-000000000002' })]);
+    const other = '22222222-54ce-4d51-a169-7cd2cd9e6fda';
+    w.write(`.claude/projects/-work/${other}.jsonl`, [claudeUser(w, 'An ordinary order.', 0, { uuid: 'cccccccc-0000-4000-8000-000000000003' })]);
+    w.keep();
+    w.write(claudePath, [claudeUser(w, 'PRIVATE AGAIN', 6)]);
+    w.keep();
+    assert.deepEqual(readdirSync(w.records).filter(name => name.endsWith('.md')), [`${other}.md`]);
+  } finally { w.done(); }
+});
+
 test('a conversation the user excludes later is left alone from then on', () => {
   const w = world();
   try {

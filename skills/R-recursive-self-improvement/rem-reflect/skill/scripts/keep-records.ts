@@ -238,6 +238,34 @@ function codex(work: Work, row: Row): void {
   }
 }
 
+// A timed task or a fork continues a conversation in a new file that starts with the original's messages under their
+// own uuids. Such a copy of an excluded conversation is excluded too. Asked once, when a conversation is first seen.
+function copyOf(path: string, size: number, originals: () => string[]): boolean {
+  const wanted = new Set<string>();
+  for (const { record } of rows(path, { offset: 0, size })) {
+    if (typeof record.uuid === 'string') wanted.add(record.uuid);
+    if (wanted.size === 50) break;
+  }
+  return wanted.size > 0 && originals().some(original => existsSync(original) && holdsMessage(original, wanted));
+}
+
+// A search of the bytes: reading every row of a 1 GB conversation takes many seconds.
+function holdsMessage(path: string, wanted: Set<string>): boolean {
+  const key = '"uuid":"';
+  const length = key.length + 36;
+  const buffer = Buffer.allocUnsafe(4 * 1024 * 1024);
+  const fd = openSync(path, 'r');
+  try {
+    for (let position = 0, n; (n = readSync(fd, buffer, 0, buffer.length, position)) >= length; position += n - length + 1) {
+      const chunk = buffer.subarray(0, n);
+      for (let at = chunk.indexOf(key); at >= 0; at = chunk.indexOf(key, at + 1)) {
+        if (wanted.has(chunk.toString('latin1', at + key.length, at + length))) return true;
+      }
+    }
+    return false;
+  } finally { closeSync(fd); }
+}
+
 // Keep byte positions even across a split UTF-8 character. Only one unfinished line spans chunks.
 function* rows(path: string, work: Pick<Work, 'offset' | 'size'>): Generator<ParsedLine> {
   const fd = openSync(path, 'r');
@@ -413,7 +441,8 @@ function loadWork(file: string): Work | undefined {
   return value as unknown as Work; // Private state written by this command, with identity and cursor checked above.
 }
 
-function collect(source: Source, prior: Work | undefined, config: Config, profile: string, excluded: (id: string) => boolean): Work | undefined {
+function collect(source: Source, prior: Work | undefined, config: Config, profile: string, excluded: (id: string) => boolean,
+  originals: () => string[]): Work | undefined {
   const { agent, path, mtime, size } = source;
   const id = prior?.id ?? sessionId(source);
   if (id === undefined) return; // The header has not reached its newline yet.
@@ -425,7 +454,7 @@ function collect(source: Source, prior: Work | undefined, config: Config, profil
   };
   work.mtime = mtime;
   work.size = size;
-  work.excluded = excluded(id);
+  work.excluded = excluded(id) || !prior && agent === 'Claude Code' && copyOf(path, size, originals);
   if (work.excluded) return work;
   const cwd = source.cwd || folder(agent, path, id, profile, config);
   if (cwd) work.cwd = single(clean(cwd));
@@ -485,15 +514,15 @@ export function keepRecords(store: string): CommandResult {
   const error = (path: string, e: unknown) => stderr.push(single(clean(`keep-records: ${path}: ${e instanceof SyntaxError ? 'invalid JSON' : String(e)}`)));
   const record = (id: string) => join(profile, 'station', 'handoff', `${id}.md`);
   let versions: string[] | undefined;
+  let diaries: string[] | undefined;
+  const stored = () => versions ??= walk(join(store, 'raw'), true).filter(file => /\.v\d+\.json$/.test(file));
+  const header = (file: string) => object(JSON.parse(firstLine(file).replace(/,"records":\[$/, '}')));
   const excluded = (id: string) => {
-    versions ??= walk(join(store, 'raw'), true);
     const prefix = encodeURIComponent(id) + '.v';
-    return versions.some(file => {
-      const name = basename(file);
-      if (!name.startsWith(prefix) || !/^\d+\.json$/.test(name.slice(prefix.length))) return false;
-      return object(JSON.parse(firstLine(file).replace(/,"records":\[$/, '}'))).excluded === true;
-    });
+    return stored().some(file => basename(file).startsWith(prefix) && header(file).excluded === true);
   };
+  const originals = () => diaries ??= stored().map(header)
+    .filter(trace => trace.excluded === true && trace.agent_id === 'claude-code').map(trace => str(trace.source_path));
   sources(config, since, source => {
     const { agent, path, size, mtime } = source;
     const name = source.id || (agent === 'Antigravity' ? geminiSessionId(path, []) ?? '' : basename(path, '.jsonl'));
@@ -503,7 +532,7 @@ export function keepRecords(store: string): CommandResult {
       const prior = loadWork(file);
       if (prior && (prior.excluded || (prior.mtime === mtime && prior.size === size))) return;
       waiting.delete(key);
-      const work = collect(source, prior, config, profile, excluded);
+      const work = collect(source, prior, config, profile, excluded, originals);
       if (!work) return;
       if (!work.excluded && work.orders.length) {
         writeRecord(work, path, record(work.id), error);

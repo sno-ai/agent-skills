@@ -2,6 +2,12 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.11
+
+### Fixed
+
+- `rem-reflect`: a conversation you keep out of Self Learning stays out of progress records too, also when a timed task continues it. Progress records are filled from conversations since 1.7.10, and only together with Sno Station 2.7.17.
+
 ## 1.7.10
 
 ### An agent that is cut off leaves a record another agent can finish from

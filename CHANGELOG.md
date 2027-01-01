@@ -2,6 +2,13 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.13
+
+### Fixed
+
+- `rem-reflect`: when an agent cannot label a conversation, the nightly log now gives the real reason, such as a usage limit that is used up. It gave an unrelated warning, or no reason at all.
+- `rem-reflect`: an agent that does not answer its health check in time no longer ends the whole nightly run. Its conversations are kept without a label.
+
 ## 1.7.12
 
 ### Fixed

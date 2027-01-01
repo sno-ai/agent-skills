@@ -2,6 +2,13 @@
 
 One section per release, headed by its version. `scripts/release.sh` puts that section at the top of the release page, where every line break shows, so keep each paragraph on one line.
 
+## 1.7.12
+
+### Fixed
+
+- `rem-reflect`: an order that quotes a tag such as `<command-name>` is kept whole in the progress record. It was cut down to the quoted name.
+- `rem-reflect`: an order that begins with "Caveat:", with "# AGENTS.md" or with pasted program output is kept too. It was left out of the record.
+
 ## 1.7.11
 
 ### Fixed

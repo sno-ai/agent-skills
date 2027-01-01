@@ -186,7 +186,7 @@ cmd_write() {  # <file> <repo>
     if [[ -n "$range" ]]; then
         chmod "$(file_mode "$file")" "$TMP"
         {
-            head -n "$(( ${range%,*} - 1 ))" -- "$file"
+            sed "${range%,*},\$d" "$file"
             cat -- "$BLOCK"
             sed "1,${range#*,}d" "$file"
         } >"$TMP"

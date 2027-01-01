@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
@@ -22,7 +22,7 @@ function world() {
   mkdirSync(repo);
   execFileSync('git', ['init', '-q', '-b', 'main', repo]);
   const sno = join(home, 'sno');
-  writeFileSync(sno, `#!/bin/sh\n[ "$1" = handoff-checkpoint ] || exit 2\nshift\nexec '${checkpoint}' "$@"\n`, { mode: 0o755 });
+  writeFileSync(sno, `#!/bin/sh\n[ "$1" = handoff-checkpoint ] || exit 2\nshift\nexport HOME='${homedir()}' # a Mac finds Sno's own bash there\nexec '${checkpoint}' "$@"\n`, { mode: 0o755 });
   const records = join(home, '.sno', 'station', 'handoff');
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: home, SNO_PROFILE_DIR: join(home, '.sno'), SNO_EXECUTABLE: sno,
     REM_REFLECT_STORE: join(home, 'store') };

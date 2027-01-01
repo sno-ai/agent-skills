@@ -295,6 +295,21 @@ test('a copy of an excluded conversation under another id gets no record either'
   } finally { w.done(); }
 });
 
+test('a copy first seen before its messages were written is still recognised', () => {
+  const w = world();
+  try {
+    const original = '11111111-54ce-4d51-a169-7cd2cd9e6fda';
+    const rows = [claudeUser(w, 'PRIVATE DIARY', 0, { uuid: 'aaaaaaaa-0000-4000-8000-000000000001' })];
+    const source = w.write(`.claude/projects/-work/${original}.jsonl`, rows);
+    w.write(`store/raw/user/project/claude-code/${original}.v1.json`, [{ session_id: original, agent_id: 'claude-code', version: 1, source_path: source, excluded: true, records: [] }]);
+    w.write(claudePath, [{ type: 'queue-operation', timestamp: at(0) }]);
+    w.keep();
+    w.write(claudePath, [{ type: 'queue-operation', timestamp: at(0) }, ...rows]);
+    w.keep();
+    assert.equal(existsSync(join(w.records, `${claudeId}.md`)), false);
+  } finally { w.done(); }
+});
+
 test('a conversation the user excludes later is left alone from then on', () => {
   const w = world();
   try {

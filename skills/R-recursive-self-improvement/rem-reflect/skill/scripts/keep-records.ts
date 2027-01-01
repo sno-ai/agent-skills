@@ -534,6 +534,8 @@ export function keepRecords(store: string): CommandResult {
       waiting.delete(key);
       const work = collect(source, prior, config, profile, excluded, originals);
       if (!work) return;
+      // A new file holds settings before its first messages. Saving it now would end the search for a copy.
+      if (!prior && !work.excluded && !work.orders.length) return;
       if (!work.excluded && work.orders.length) {
         writeRecord(work, path, record(work.id), error);
         next.push(key);

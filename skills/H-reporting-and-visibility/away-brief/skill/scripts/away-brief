@@ -129,6 +129,9 @@ for r in "${repos[@]}"; do
 done
 
 # ---- charters and progress records, found in the repos and --charters folders
+for d in "${dirs[@]}"; do
+  [[ -d "$d" ]] || stuck+=("not read: charters folder $d -> not a folder")
+done
 find_files() { # <name glob> <marker regex>
   local d
   for d in "${scan_dirs[@]}"; do

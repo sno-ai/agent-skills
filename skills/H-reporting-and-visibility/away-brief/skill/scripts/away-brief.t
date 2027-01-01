@@ -204,6 +204,9 @@ status="$(run run --since 12h --repo "$repo")"
 rm -f "$root/quota.exit"; quota 25
 status="$(run run --since 12h --repo "$root/not-a-repo")"
 grep -Eq '^not read: .*not-a-repo' "$root/out" || fail 'a folder that is not a git work tree is named'
+status="$(run run --since 12h --repo "$repo" --charters "$repo/docs" --charters "$root/no such folder")"
+[[ "$status" == 0 ]] && grep -Fxq "not read: charters folder $root/no such folder -> not a folder" <<<"$(section Stuck)" || fail 'a --charters folder that does not exist is named under Stuck'
+[[ "$(grep -c 'not read: charters folder' "$root/out")" == 1 ]] && grep -Fq 'Migrate the billing table' <<<"$(section Stuck)" || fail 'a --charters folder that exists is read as before'
 ok 'unreadable sources are named and never stop the page'
 
 # reads only: nothing changes except the reading store

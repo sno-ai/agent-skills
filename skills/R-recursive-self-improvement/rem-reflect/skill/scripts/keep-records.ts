@@ -87,9 +87,10 @@ function claudeOrder(work: Work, row: Row, content: unknown): void {
     if (work.peers.length > 3) work.peers.shift();
     return;
   }
-  if (/^(?:<local-command|Caveat: )/.test(text)) return;
-  const command = /<command-name>(.*?)<\/command-name>/.exec(text);
-  if (command) text = command[1] + ' ' + (/<command-args>([\s\S]*?)<\/command-args>/.exec(text)?.[1] ?? '');
+  // Only a message that is nothing but these tags is a typed command or its output. An order may quote them.
+  if (/^<local-command-[\s\S]*<\/local-command-[\w-]+>$/.test(text)) return;
+  const command = /^(?:<command-message>[^<]*<\/command-message>\s*)?<command-name>([^<]*)<\/command-name>\s*(?:<command-message>[^<]*<\/command-message>\s*)?(?:<command-args>([\s\S]*)<\/command-args>\s*)?(?:<skill-format>true<\/skill-format>)?$/.exec(text);
+  if (command) text = command[1] + ' ' + (command[2] ?? '');
   if (/^\/(model|clear|compact|effort|fast|login|logout|status|usage|cost|config|context|resume|exit|mcp|permissions)$/.test(text.trim())) return;
   order(work, text, row.timestamp);
 }
@@ -229,7 +230,7 @@ function codex(work: Work, row: Row): void {
   if (row.type !== 'response_item') return;
   if (data.type === 'message') {
     const text = spoken(data.content).trim();
-    if (data.role === 'user' && !/^(?:<skill>|<environment_context>|<user_instructions>|<hook_prompt|<codex_internal_context|<turn_aborted>|# AGENTS\.md)/.test(text)) order(work, text, row.timestamp);
+    if (data.role === 'user' && !/^(?:<(?:skill|environment_context|user_instructions|hook_prompt|codex_internal_context|turn_aborted)\b|# AGENTS\.md instructions)[\s\S]*<\/\w+>$/.test(text)) order(work, text, row.timestamp);
     if (data.role === 'assistant') said(work, text, row.timestamp);
   } else if (data.type === 'function_call' || data.type === 'custom_tool_call') {
     action(work, str(data.name), argumentsOf(data.arguments ?? data.input), row.timestamp, data.call_id, pending);

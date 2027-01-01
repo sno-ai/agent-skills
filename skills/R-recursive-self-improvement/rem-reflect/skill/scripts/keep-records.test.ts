@@ -216,6 +216,29 @@ test('the user\'s orders stay when other agents send many messages, and each ent
   } finally { w.done(); }
 });
 
+test('an order that only mentions a tag of the program is kept as written', () => {
+  const w = world();
+  try {
+    w.write(claudePath, [
+      claudeUser(w, 'Count the uses. A use is a user message with <command-name>/NAME</command-name> or a Skill call.', 0),
+      claudeUser(w, '<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>', 1),
+      claudeUser(w, '<command-message>review</command-message>\n<command-name>/review</command-name>\n<command-args>only the last commit</command-args>', 2),
+      claudeUser(w, '<local-command-stdout>Set model to X</local-command-stdout>', 3),
+      claudeUser(w, '<command-name>/model</command-name>\nThis line is from the log. Why is it there?', 4),
+      claudeUser(w, '<local-command-stdout>boom</local-command-stdout>\nExplain this output.', 5),
+      claudeUser(w, 'Caveat: do not touch the database.', 6),
+    ]);
+    w.keep();
+    const text = w.record(claudeId);
+    assert.ok(text.includes('> Count the uses. A use is a user message with <command-name>/NAME</command-name> or a Skill call.'), text);
+    assert.ok(text.includes('> /review only the last commit'));
+    assert.ok(text.includes('> This line is from the log. Why is it there?'));
+    assert.ok(text.includes('> Explain this output.'));
+    assert.ok(text.includes('> Caveat: do not touch the database.'));
+    assert.ok(!text.includes('Set model to X') && !text.includes('> /model'), 'a settings command and its output are no order');
+  } finally { w.done(); }
+});
+
 test('an agent that changes folder keeps one name per file, and the record keeps the folder it was started in', { skip }, () => {
   const w = world();
   try {
@@ -342,9 +365,10 @@ test('Codex: order, commands, changed files and the command that was still runni
   try {
     w.write(`.codex/sessions/2027/01/01/rollout-2027-01-01T02-40-54-${id}.jsonl`, [
       row('session_meta', { id, cwd: w.repo, source: 'exec', originator: 'codex_exec' }, 0),
-      row('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: '# AGENTS.md instructions HIDDEN-RULES' }] }, 1),
+      row('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: '# AGENTS.md instructions for /work\n\n<INSTRUCTIONS>\nHIDDEN-RULES\n</INSTRUCTIONS>' }] }, 1),
       row('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Fix the broken reader.' }] }, 1),
-      ...['<skill>\n<name>HIDDEN-SKILL</name>', '<environment_context>HIDDEN-ENV</environment_context>', '<image name=[Image #1] path="a.png">  </image> The button in the picture is cut off.', '<task>also this</task>']
+      ...['<skill>\n<name>HIDDEN-SKILL</name>', '<environment_context>HIDDEN-ENV</environment_context>', '<image name=[Image #1] path="a.png">  </image> The button in the picture is cut off.', '<task>also this</task>',
+        '# AGENTS.md needs a new section about tests.', '<environment_context>pasted</environment_context> Why does Codex send this?']
         .map(text => row('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text }] }, 1)),
       row('response_item', { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'The reader drops the last line.' }] }, 2),
       row('response_item', { type: 'custom_tool_call', name: 'exec', call_id: 'c1', input: 'text(await tools.exec_command({cmd:"cat reader.py"}))' }, 3),
@@ -365,6 +389,7 @@ test('Codex: order, commands, changed files and the command that was still runni
     assert.match(text, /make slow-check.*no result/);
     assert.match(text, /^- `?reader\.py/m);
     assert.ok(text.includes('The button in the picture is cut off.') && text.includes('<task>also this</task>'), 'orders with a picture or a tag of their own');
+    assert.ok(text.includes('> # AGENTS.md needs a new section about tests.') && text.includes('Why does Codex send this?'), 'orders that begin like a text of the program');
     for (const hidden of ['HIDDEN-RULES', 'HIDDEN-SKILL', 'HIDDEN-ENV', 'OUTPUT-NOT-COPIED', 'DIFF-NOT-COPIED']) assert.ok(!text.includes(hidden), hidden);
     if (whole) assert.ok(text.includes('runtime: codex') && text.includes(`session-id: ${id}`));
     assert.deepEqual(readdirSync(w.records).filter(name => name.endsWith('.md')), [`${id}.md`], 'a helper of another agent gets no record');

@@ -151,6 +151,18 @@ status="$(run run --stats "$root/none.jsonl" --findings "$root/none2.jsonl")"
 [[ "$status" == 1 ]] || fail 'with both sources unreadable it exits 1'
 ok 'an unreadable source is named; both unreadable exits 1'
 
+# a folder passes a plain readability check, but there is no record in it to read
+mkdir "$root/folder"
+no_stats="not read: $root/folder -> run a review with the peer-review skill first, or pass --stats FILE"
+no_findings="not read: $root/folder -> run a review with the peer-review skill first, or pass --findings FILE"
+status="$(run run --since 2026-09-20 --stats "$root/folder" --findings "$root/findings.jsonl")"
+[[ "$status" == 0 ]] && grep -Fxq -- "$no_stats" "$root/out" && has 'Findings first seen since 2026-09-20: 6 ' || fail "a folder as --stats is named and the ledger part still prints (got $status)"
+status="$(run run --since 2026-09-20 --stats "$root/stats.jsonl" --findings "$root/folder")"
+[[ "$status" == 0 ]] && grep -Fxq -- "$no_findings" "$root/out" && has 'Reviews started: 5, finished: 4' || fail "a folder as --findings is named and the review part still prints (got $status)"
+status="$(run run --since 2026-09-20 --stats "$root/folder" --findings "$root/folder")"
+[[ "$status" == 1 ]] && grep -Fxq -- "$no_stats" "$root/out" && grep -Fxq -- "$no_findings" "$root/out" || fail "with a folder for both sources both are named and it exits 1 (got $status)"
+ok 'a folder is an unreadable source; a folder for both exits 1'
+
 # reads only
 before="$(cd "$root" && sha256sum stats.jsonl findings.jsonl | sha256sum)"
 run run --since 2026-09-20 --stats "$root/stats.jsonl" --findings "$root/findings.jsonl" >/dev/null

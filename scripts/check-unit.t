@@ -95,6 +95,26 @@ else
     fail 'a home path in a text file is still refused' "exit $rc; stderr: $(cat "$tmp/err")"
 fi
 
+# Korean text is refused like Chinese: Hangul syllables sit outside the Han
+# ranges the scan started with. Escapes, so this file holds no CJK itself.
+printf 'text \355\225\234\352\265\255 here\n' > "$unit/skill/notes.txt"
+rc="$(run_check)"
+if [[ "$rc" == 1 ]] && grep -q 'non-English characters' "$tmp/err" &&
+   grep -q 'skill/notes.txt:1:' "$tmp/err"; then
+    pass 'Korean syllables are refused'
+else
+    fail 'Korean syllables are refused' "exit $rc; stderr: $(cat "$tmp/err")"
+fi
+
+# Compatibility jamo and a CJK extension-plane character are refused too.
+printf 'text \343\204\261 and \360\240\200\200 here\n' > "$unit/skill/notes.txt"
+rc="$(run_check)"
+if [[ "$rc" == 1 ]] && grep -q 'non-English characters' "$tmp/err"; then
+    pass 'compatibility jamo and CJK extension characters are refused'
+else
+    fail 'compatibility jamo and CJK extension characters are refused' "exit $rc; stderr: $(cat "$tmp/err")"
+fi
+
 # A clean binary file passes: binary alone is not a refusal.
 rm -- "$unit/skill/notes.txt"
 printf 'x\0clean bytes\0y' > "$unit/skill/blob.bin"

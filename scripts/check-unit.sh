@@ -5,8 +5,10 @@
 #
 #   1. registry.yaml lists the unit with tier candidate or shipped, under the category it is filed in;
 #   2. the payload carries no machine-bound path or host and no Chinese/Japanese/Korean characters;
-#   3. its requirements declaration is valid (scripts/validate-requirements.py);
-#   4. every scripts/selftest/run-selftest.sh it ships is green, run on a copy laid out the way an agent
+#   3. every symlink in the payload is relative and resolves to a file inside the payload itself,
+#      and only a link in public-bin/ may climb with .. to get there;
+#   4. its requirements declaration is valid (scripts/validate-requirements.py);
+#   5. every scripts/selftest/run-selftest.sh it ships is green, run on a copy laid out the way an agent
 #      installs it, beside every other unit.
 #
 # Usage:
@@ -57,7 +59,7 @@ readonly -a PERSONAL_PATTERNS=(
 
 log()   { printf '%s\n' "check-unit: $*" >&2; }
 die()   { log "$*"; exit 1; }
-usage() { sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 TMPDIRS=()
 cleanup() {
@@ -103,6 +105,49 @@ scan_personal() {
     if [[ -n "$out" ]]; then printf '%s\n' "$out"; hits=1; fi
   done
   [[ "$hits" -eq 0 ]]
+}
+
+# scan_symlinks <dir> -> prints path: reason for every symlink that must not be published;
+# returns 1 if any. The payload ships on its own (the release archive, the standalone plugin
+# copies, an agent's install), so a symlink is only safe when it is relative and the file it
+# finally points at is inside the payload: an absolute target names a file on the author's
+# machine, and a relative target that climbs out (../../..) reads whatever sits beside the
+# install. The text scans cannot see either, because grep does not follow symlinks, and the
+# copies preserve them (cp -a), so without this the gate passed both. A target that does not
+# exist in the payload is refused too: it can only dangle, or resolve beside the install.
+# The boundary is tighter than the whole unit, though: each skill folder is copied on its
+# own, so a link such as skill/shared.md -> ../overlay/codex/shared.md resolves inside the
+# unit here and then dangles in the standalone copy, and sno setup refuses an archive with
+# a .. link outside public-bin/. So only a link in the unit's own public-bin/ may carry a
+# .. component, as the public-bin links in the tree do; anywhere else it is refused.
+scan_symlinks() {
+  python3 - "$1" <<'PY'
+import os, sys
+root = os.path.realpath(sys.argv[1])
+bad = []
+for dirpath, dirnames, filenames in os.walk(root):
+    for name in dirnames + filenames:
+        path = os.path.join(dirpath, name)
+        if not os.path.islink(path):
+            continue
+        target = os.readlink(path)
+        resolved = os.path.realpath(path)
+        relative = os.path.relpath(path, root)
+        parts = relative.split(os.sep)
+        in_public_bin = len(parts) == 2 and parts[0] == "public-bin"
+        if os.path.isabs(target):
+            bad.append(f"{relative}: absolute symlink target {target}")
+        elif not in_public_bin and ".." in target.split("/"):
+            bad.append(f"{relative}: symlink target {target} contains .. outside public-bin/ — "
+                       "each skill folder is copied on its own, so it would dangle there")
+        elif resolved != root and not resolved.startswith(root + os.sep):
+            bad.append(f"{relative}: symlink target {target} resolves outside the payload")
+        elif not os.path.exists(resolved):
+            bad.append(f"{relative}: symlink target {target} does not exist in the payload")
+for line in bad:
+    print(line)
+sys.exit(1 if bad else 0)
+PY
 }
 
 # Every unit directory in this repo: skills/<category>/<unit>/.
@@ -210,6 +255,10 @@ check_unit() {
     -name 'PROBE-RESULTS*' -o -name '*.pyc' -o -name '*.private.*' \) -delete
 
   local hits
+  if ! hits="$(scan_symlinks "$tmp")"; then
+    printf '%s\n' "$hits" | sed 's/^/  /' >&2
+    die "gate: unsafe symlinks in '$unit' (above, path: reason) — point them at a file inside the payload without .., or move the link into public-bin/, then publish again"
+  fi
   if ! hits="$(scan_personal "$tmp")"; then
     printf '%s\n' "$hits" | sed 's/^/  /' >&2
     die "gate: personal bindings in '$unit' (above, file:line:match) — remove them here, then publish again"

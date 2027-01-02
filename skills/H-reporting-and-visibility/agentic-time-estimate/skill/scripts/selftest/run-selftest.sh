@@ -36,6 +36,24 @@ actual="$(PATH="$fake_bin:$PATH" "$selftest_dir/../time-left" --pid "$wrapper")"
     exit 1
 }
 
+# --tasks counts only [ ] and [x] rows. A row with another status in the box
+# ([-] cancelled, [/] in progress) or a quoted row is a checkbox row this
+# counter cannot count, so it must refuse instead of overstating progress.
+tasks_file="$fake_bin/tasks.md"
+printf -- '- [x] done\n- [ ] open\n- [1] a numbered reference, not a task\n' > "$tasks_file"
+actual="$("$selftest_dir/../time-left" --tasks "$tasks_file")"
+[[ "$actual" == 'tasks: 1/2 done (50%), 1 open' ]] || {
+    printf 'time-left --tasks count: got %s\n' "$actual" >&2
+    exit 1
+}
+for row in '- [-] cancelled' '- [/] in progress' '- [~] later' '> - [ ] quoted'; do
+    printf -- '- [x] done\n%s\n' "$row" > "$tasks_file"
+    if "$selftest_dir/../time-left" --tasks "$tasks_file" >/dev/null 2>&1; then
+        printf 'time-left --tasks accepted an uncounted row: %s\n' "$row" >&2
+        exit 1
+    fi
+done
+
 bash "$selftest_dir/calibration.t"
 
 printf 'agentic-time-estimate text contract passed\n'

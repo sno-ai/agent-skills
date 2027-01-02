@@ -171,7 +171,13 @@ EOF
     # An OPTIONAL bullet then the box. Deliberately not "any word then a box":
     # that shape matches ordinary prose containing "[x]" and would refuse a healthy
     # file, and a guard that blocks the working path is worse than the hole it fills.
-    seen=$(grep -c -E '^[[:space:]]*([-*+]|[0-9]+[.)])?[[:space:]]*\[[ xX]\]' -- "$file") || true
+    # The box may hold a status this counter does not count: [/] in progress, [-]
+    # cancelled, [~] [?] [!] [>] in the checklist dialects agents copy from. Those
+    # rows are checkbox rows too, so they must reach this guard and refuse the
+    # partial count instead of silently shrinking the denominator. A quoted row
+    # (> - [ ]) is the same hole, so an optional quote mark may precede the bullet.
+    # A numbered reference such as "- [1] see the spec" is not a status and passes.
+    seen=$(grep -c -E '^[[:space:]]*>?[[:space:]]*([-*+]|[0-9]+[.)])?[[:space:]]*\[[-/xX ~!?>]\]' -- "$file") || true
     [ "$seen" -le "$total" ] || die "$file has $seen checkbox-style rows but only $total are countable — an uncounted row would overstate progress; report the file, not a number"
     printf 'tasks: %d/%d done (%d%%), %d open\n' \
       "$done_n" "$total" $(( done_n * 100 / total )) "$open_n"

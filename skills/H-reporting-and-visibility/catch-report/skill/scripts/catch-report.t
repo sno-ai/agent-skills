@@ -603,6 +603,14 @@ status="$(run brief --since 2026-09-20 --claude-dir "$root/none" --codex-dir "$r
 ! grep -Eq 'could not be (read|measured)|was missing or failed' "$root/out" || fail 'a fresh machine is not told that something failed'
 ok 'brief: a fresh machine reads as empty, not as broken'
 
+# findings that cannot be read: the page names the path instead of counting 0 of 0
+status="$(run brief --since 2026-09-20 --claude-dir "$root/claude" --codex-dir "$root/codex" --stats "$root/stats.jsonl" --findings "$root/no-such-file.jsonl")"
+[[ "$status" == 0 ]] && has "- The findings file could not be read ($root/no-such-file.jsonl), so the new findings are not counted here." && ! has '0 of 0 new findings' || fail 'a findings file that does not exist is named on the page, not counted as 0 of 0'
+mkdir -p "$root/findings-dir"
+status="$(run brief --since 2026-09-20 --claude-dir "$root/claude" --codex-dir "$root/codex" --stats "$root/stats.jsonl" --findings "$root/findings-dir")"
+[[ "$status" == 0 ]] && has "- The findings file could not be read ($root/findings-dir), so the new findings are not counted here." && ! has '0 of 0 new findings' || fail 'a findings path that is a folder is named on the page, not counted as 0 of 0'
+ok 'brief: a findings file that cannot be read is named, not counted'
+
 # the period before: same-length window, dates relative to today
 rel() { date -u -d "$1 days ago" +%Y-%m-%dT%H:%M:%S+00:00 2>/dev/null || date -u -v-"$1"d +%Y-%m-%dT%H:%M:%S+00:00; }
 {

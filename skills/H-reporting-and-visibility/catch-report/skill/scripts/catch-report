@@ -650,13 +650,17 @@ else
     for e in "${examples[@]}"; do printf '  - "%s"\n' "$e"; done
   fi
 fi
-unrul=0 fnew=0
-if [[ ! -d "$FINDINGS" && -r "$FINDINGS" ]]; then
-  read -r fnew unrul < <(jq -cR 'fromjson? // empty' -- "$FINDINGS" | jq -s -r --arg d "$cutoff_day" 'map(select(.first_seen >= $d)) | "\(length) \(map(select(.status == "undecided" or .status == null)) | length)"')
+unrul=0 fnew=0 findings_read=0
+if [[ ! -d "$FINDINGS" && -r "$FINDINGS" ]] && read -r fnew unrul < <(jq -cR 'fromjson? // empty' -- "$FINDINGS" | jq -s -r --arg d "$cutoff_day" 'map(select(.first_seen >= $d)) | "\(length) \(map(select(.status == "undecided" or .status == null)) | length)"'); then
+  findings_read=1
 fi
 printf '\n## How to read this\n'
 printf -- "- Must-fix means the reviewing model's own label for a problem caused by the change that had to be fixed; it is not a count of bugs that reached users.\n"
 printf -- '- The self-check counts moments, not distinct bugs: one mistake can show up in several things an agent said. It counts what an agent said out loud after a failure or in a known admission, as judged by its own model; quiet fixes are not seen and the model can be wrong. Check any number with: sno catch-report self --since %s --list\n' "$SINCE"
 (( sessions_cursor == 0 )) || printf -- '- %s\n' "Cursor conversations carry no per-message times: every moment of a Cursor conversation updated in this period is counted, including its older history."
-printf -- '- The records do not say who wrote the code; %s of %s new findings are still undecided, so nobody has ruled them real or false.\n' "$unrul" "$fnew"
+if (( findings_read )); then
+  printf -- '- The records do not say who wrote the code; %s of %s new findings are still undecided, so nobody has ruled them real or false.\n' "$unrul" "$fnew"
+else
+  printf -- '- The findings file could not be read (%s), so the new findings are not counted here.\n' "$FINDINGS"
+fi
 printf 'Read from %s conversations and %s reviews on this machine.\n' "$((sessions_claude + sessions_codex + sessions_cursor + sessions_gemini + sessions_grok + sessions_opencode))" "${reviews:-0}"

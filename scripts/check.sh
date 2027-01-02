@@ -24,7 +24,13 @@ head="$(git rev-parse --verify HEAD)"
 git merge-base --is-ancestor "$base" "$head" || die "$1 is not an ancestor of HEAD; update the branch from main"
 scratch="$(mktemp -d)"; trap 'rm -rf -- "$scratch"' EXIT
 
-# 1. Private paths. This list is the denylist of .gitignore; keep the two equal.
+# 1. Private paths. This list is the denylist of .gitignore; keep the two equal. A .gitignore name
+#    with no slash in it (ai-doc, .claude, CLAUDE.md, TODO.md*, ...) matches at any depth, so the
+#    patterns below carry a */ form as well as the root form; a name .gitignore anchors with a
+#    leading slash (tests, deploy.sh, ...) stays root-only here too. A name that matches a folder
+#    ignores everything inside that folder, so every name also carries a /* form for its contents
+#    (a trailing * already covers that, since * crosses / here: TODO.md*, .env.*, *.private.*);
+#    a skills/**/ name also matches with nothing between skills/ and the name.
 git log -m --format= --name-only --diff-filter=ACMRT -z "$base..$head" > "$scratch/paths"
 refused=0
 while IFS= read -r -d '' path; do
@@ -32,11 +38,22 @@ while IFS= read -r -d '' path; do
   [[ -n "$path" ]] || continue
   case "$path" in
     .env.example|*/.env.example) continue ;;
-    ai-doc|ai-doc/*|openspec|openspec/*|staging|staging/*|dev-scripts|dev-scripts/*|.claude|.claude/*|.codex|.codex/*|\
-    CLAUDE.md|TODO.md*|.env|.env.*|*/.env|*/.env.*|*.pem|*.key|*.p12|*.pfx|.npmrc|*/.npmrc|\
-    tests|tests/*|deploy.sh|scripts/publish.sh|scripts/e2e/*|scripts/fixtures/*|scripts/selftest/*|\
-    skills/*/*/docs/*|skills/*/*/tests/*|skills/*/*/sidecar/*|skills/*/*/PRD*|skills/*/reports/*|skills/*/prd/*|\
-    skills/*/PROBE-RESULTS*|skills/*/LESSIONS.md|skills/*.private.*|skills/*.sha256|skills/*/.managed-by-sno-skills)
+    ai-doc|ai-doc/*|*/ai-doc|*/ai-doc/*|openspec|openspec/*|*/openspec|*/openspec/*|\
+    staging|staging/*|*/staging|*/staging/*|dev-scripts|dev-scripts/*|*/dev-scripts|*/dev-scripts/*|\
+    .claude|.claude/*|*/.claude|*/.claude/*|.codex|.codex/*|*/.codex|*/.codex/*|\
+    CLAUDE.md|CLAUDE.md/*|*/CLAUDE.md|*/CLAUDE.md/*|TODO.md*|*/TODO.md*|\
+    .env|.env/*|.env.*|*/.env|*/.env/*|*/.env.*|\
+    *.pem|*.pem/*|*.key|*.key/*|*.p12|*.p12/*|*.pfx|*.pfx/*|\
+    .npmrc|.npmrc/*|*/.npmrc|*/.npmrc/*|\
+    tests|tests/*|deploy.sh|deploy.sh/*|scripts/publish.sh|scripts/publish.sh/*|\
+    scripts/e2e|scripts/e2e/*|scripts/fixtures|scripts/fixtures/*|scripts/selftest|scripts/selftest/*|\
+    skills/*/*/docs/*|skills/*/*/tests/*|skills/*/*/sidecar/*|skills/*/*/PRD*|\
+    skills/reports/*|skills/*/reports/*|skills/prd/*|skills/*/prd/*|\
+    skills/PROBE-RESULTS*|skills/*/PROBE-RESULTS*|\
+    skills/LESSIONS.md|skills/LESSIONS.md/*|skills/*/LESSIONS.md|skills/*/LESSIONS.md/*|\
+    skills/*.private.*|skills/*.sha256|skills/*.sha256/*|\
+    skills/.managed-by-sno-skills|skills/.managed-by-sno-skills/*|\
+    skills/*/.managed-by-sno-skills|skills/*/.managed-by-sno-skills/*)
       log "private path: $path"; refused=1 ;;
   esac
 done < "$scratch/paths"

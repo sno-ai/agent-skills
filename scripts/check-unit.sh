@@ -215,7 +215,9 @@ check_unit() {
     die "gate: personal bindings in '$unit' (above, file:line:match) — remove them here, then publish again"
   fi
   # Published skills are English only: any CJK character (or fullwidth form) refuses the unit.
-  if hits="$(LC_ALL=C.UTF-8 grep -rnaoP '[\x{2e80}-\x{9fff}\x{3000}-\x{303f}\x{ff00}-\x{ffef}]' "$tmp" 2>/dev/null | sed "s|^$tmp/||")" && [[ -n "$hits" ]]; then
+  # Hangul lives outside the Han ranges: syllables, jamo and compatibility jamo need their own
+  # ranges, and so do the CJK extension planes above U+FFFF.
+  if hits="$(LC_ALL=C.UTF-8 grep -rnaoP '[\x{1100}-\x{11ff}\x{2e80}-\x{9fff}\x{3000}-\x{303f}\x{3130}-\x{318f}\x{a960}-\x{a97f}\x{ac00}-\x{d7ff}\x{ff00}-\x{ffef}\x{20000}-\x{2fa1f}]' "$tmp" 2>/dev/null | sed "s|^$tmp/||")" && [[ -n "$hits" ]]; then
     printf '%s\n' "$hits" | head -20 | sed 's/^/  /' >&2
     die "gate: non-English characters in '$unit' (above, file:line:match) — published skills are English only"
   fi
